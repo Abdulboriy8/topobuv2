@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Icon } from '../icons.jsx';
 import { fmt } from '../data/products.js';
 import { ShoeArt, CAT_SHOE_TYPE } from '../shoeArt.jsx';
@@ -20,6 +21,7 @@ export default function CartPanel({
 }) {
   const delivery = cartTotal > 500000 ? 0 : 25000;
   const findProduct = (id) => products.find((p) => p.id === id);
+  const [brokenImgIds, setBrokenImgIds] = useState(() => new Set());
 
   return (
     <>
@@ -55,7 +57,11 @@ export default function CartPanel({
               return (
                 <div className="cart-item" key={c.id}>
                   <div className="cart-item-media">
-                    {p.imageUrl ? <img src={resolveImageUrl(p.imageUrl)} alt={p.name} /> : <ShoeArt type={CAT_SHOE_TYPE[p.category]} style={{ width: '85%' }} />}
+                    {p.imageUrl && !brokenImgIds.has(p.id) ? (
+                      <img src={resolveImageUrl(p.imageUrl)} alt={p.name} onError={() => setBrokenImgIds((s) => new Set(s).add(p.id))} />
+                    ) : (
+                      <ShoeArt type={CAT_SHOE_TYPE[p.category]} style={{ width: '85%' }} />
+                    )}
                   </div>
                   <div className="cart-item-body">
                     <h5>{productName(p, lang)}</h5>

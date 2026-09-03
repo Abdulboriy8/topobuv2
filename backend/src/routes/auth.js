@@ -42,19 +42,39 @@ router.post('/signup', async (req, res) => {
 
 router.post('/google', async (req, res) => {
   const { credential, accessToken } = req.body || {};
-  if (!credential && !accessToken) return res.status(400).json({ error: 'Google credential yuborilmadi.' });
+  if (!credential && !accessToken) return res.status(400).json({ error: 'Google credential yoki accessToken yuborilmadi.' });
   const clientId = process.env.GOOGLE_CLIENT_ID || '613289519277-secfc72t8ds0fm9cgs2q3tmd7296sinb.apps.googleusercontent.com';
   if (!clientId) return res.status(503).json({ error: 'Google kirish hali sozlanmagan. GOOGLE_CLIENT_ID ni backend .env fayliga kiriting.' });
   try {
     let info;
     if (accessToken) {
-      const r = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', { headers: { Authorization: `Bearer ${accessToken}` } });
-      info = await r.json();
-      if (!r.ok || !info.email || info.email_verified !== true) return res.status(401).json({ error: 'Google akkauntini tasdiqlab bo‘lmadi.' });
+      // The userinfo endpoint has no aud/azp claim, so it alone can't prove
+      // this access token was issued to OUR OAuth client — any Google access
+      // token with email/profile scope, from any app, would otherwise pass.
+      // tokeninfo?access_token= does carry aud/azp, so use it as the gate.
+      const r = await fetch(`https://oauth2.googleapis.com/tokeninfo?access_token=${encodeURIComponent(accessToken)}`);
+      const tokenInfo = await r.json();
+      if (!r.ok || (tokenInfo.aud !== clientId && tokenInfo.azp !== clientId) || !tokenInfo.email || String(tokenInfo.email_verified) !== 'true') {
+        return res.status(401).json({ error: 'Google akkauntini tasdiqlab bo‘lmadi.' });
+      }
+      info = tokenInfo;
+      // Best-effort profile enrichment (name/picture aren't on the tokeninfo
+      // response) — never lets a mismatched email override the verified one.
+      try {
+        const pr = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', { headers: { Authorization: `Bearer ${accessToken}` } });
+        if (pr.ok) {
+          const profile = await pr.json();
+          if (profile.email && String(profile.email).toLowerCase() === String(tokenInfo.email).toLowerCase()) {
+            info = { ...tokenInfo, ...profile };
+          }
+        }
+      } catch {
+        // profile enrichment is optional — tokenInfo alone is enough to proceed
+      }
     } else {
       const r = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`);
       info = await r.json();
-      if (!r.ok || info.aud !== clientId || info.email_verified !== 'true') return res.status(401).json({ error: 'Google akkauntini tasdiqlab bo‘lmadi.' });
+      if (!r.ok || info.aud !== clientId || String(info.email_verified) !== 'true') return res.status(401).json({ error: 'Google akkauntini tasdiqlab bo‘lmadi.' });
     }
     const email = String(info.email || '').toLowerCase();
     if (!EMAIL_RE.test(email)) return res.status(401).json({ error: 'Google email manzili noto‘g‘ri.' });

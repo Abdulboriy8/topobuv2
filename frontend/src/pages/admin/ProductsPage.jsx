@@ -9,6 +9,7 @@ const LOW_STOCK_THRESHOLD = 10;
 export default function ProductsPage({ products, loading, onAdd, onEdit, onDelete, defaultCategoryFilter }) {
   const [query, setQuery] = useState('');
   const [catFilter, setCatFilter] = useState(defaultCategoryFilter || 'all');
+  const [brokenImgIds, setBrokenImgIds] = useState(() => new Set());
 
   useEffect(() => {
     if (defaultCategoryFilter) setCatFilter(defaultCategoryFilter);
@@ -63,7 +64,7 @@ export default function ProductsPage({ products, loading, onAdd, onEdit, onDelet
                 <tr key={p.id}>
                   <td>
                     <div className="stock-product">
-                      <div className="stock-thumb">{p.imageUrl ? <img src={resolveImageUrl(p.imageUrl)} alt={p.name} /> : <ShoeArt type={p.category} />}</div>
+                      <div className="stock-thumb">{p.imageUrl && !brokenImgIds.has(p.id) ? <img src={resolveImageUrl(p.imageUrl)} alt={p.name} onError={() => setBrokenImgIds((s) => new Set(s).add(p.id))} /> : <ShoeArt type={p.category} />}</div>
                       {p.name}
                     </div>
                   </td>

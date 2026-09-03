@@ -13,6 +13,7 @@ const BADGE_MAP = {
 
 export default function ProductCard({ p, wished, onToggleWish, onAddToCart, onOpenDetail, lang = 'uz' }) {
   const [justAdded, setJustAdded] = useState(false);
+  const [imgBroken, setImgBroken] = useState(false);
   const fullStars = Math.round(p.rating);
   const stars = '★'.repeat(fullStars) + '☆'.repeat(5 - fullStars);
 
@@ -23,8 +24,8 @@ export default function ProductCard({ p, wished, onToggleWish, onAddToCart, onOp
         <button className={`wish-btn ${wished ? 'active' : ''}`} onClick={(e) => { e.stopPropagation(); onToggleWish(p.id); }} aria-label="Sevimlilarga qo'shish">
           {Icon.heart({ width: 16, height: 16 }, wished)}
         </button>
-        {p.imageUrl ? (
-          <img className="product-photo" src={resolveImageUrl(p.imageUrl)} alt={p.name} />
+        {p.imageUrl && !imgBroken ? (
+          <img className="product-photo" src={resolveImageUrl(p.imageUrl)} alt={p.name} onError={() => setImgBroken(true)} />
         ) : (
           <ShoeArt type={CAT_SHOE_TYPE[p.category]} style={{ width: '78%', height: 'auto' }} />
         )}

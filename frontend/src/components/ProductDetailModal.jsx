@@ -16,12 +16,14 @@ export default function ProductDetailModal({ product, wished, onToggleWish, onAd
   const [color, setColor] = useState(null);
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
+  const [imgBroken, setImgBroken] = useState(false);
 
   useEffect(() => {
     setSize(null);
     setColor(null);
     setQty(1);
     setAdded(false);
+    setImgBroken(false);
   }, [product?.id]);
 
   useEffect(() => {
@@ -59,8 +61,8 @@ export default function ProductDetailModal({ product, wished, onToggleWish, onAd
         <div className="detail-grid">
           <div className="detail-media">
             {product.badge && <div className={`product-badge ${BADGE_MAP[product.badge][1]}`}>{BADGE_MAP[product.badge][0]}</div>}
-            <ShoeArt type={CAT_SHOE_TYPE[product.category] || product.category} style={{ width: '70%', height: 'auto', display: product.imageUrl ? 'none' : 'block' }} />
-            {product.imageUrl && <img src={resolveImageUrl(product.imageUrl)} alt={product.name} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'contain', padding: 28, boxSizing: 'border-box', borderRadius: 'var(--radius) 0 0 var(--radius)' }} />}
+            <ShoeArt type={CAT_SHOE_TYPE[product.category] || product.category} style={{ width: '70%', height: 'auto', display: product.imageUrl && !imgBroken ? 'none' : 'block' }} />
+            {product.imageUrl && !imgBroken && <img src={resolveImageUrl(product.imageUrl)} alt={product.name} onError={() => setImgBroken(true)} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'contain', padding: 28, boxSizing: 'border-box', borderRadius: 'var(--radius) 0 0 var(--radius)' }} />}
           </div>
 
           <div className="detail-info">
