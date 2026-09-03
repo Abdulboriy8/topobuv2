@@ -1,0 +1,19 @@
+{
+  "name": "topobuv",
+  "private": true,
+  "version": "1.0.0",
+  "workspaces": [
+    "frontend",
+    "backend"
+  ],
+  "scripts": {
+    "dev": "concurrently -n backend,frontend -c blue,yellow \"npm run dev -w backend\" \"npm run dev -w frontend\"",
+    "build": "npm run build -w frontend",
+    "start": "npm run start -w backend",
+    "setup": "npm install && npm run setup:env",
+    "setup:env": "node scripts/setup-env.js"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}
