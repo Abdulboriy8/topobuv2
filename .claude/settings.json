@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git -C /Users/shohjahon/Desktop/topobuv1 ls-files)",
+      "Read(//Users/shohjahon/**)",
+      "Read(//Users/shohjahon/.claude/**)",
+      "Bash(git -C /Users/shohjahon/Desktop/topobuv1 status --porcelain --ignored=matching backend/.env backend/.env.example)",
+      "Bash(git -C /Users/shohjahon/Desktop/topobuv1 check-ignore -v backend/.env)",
+      "Bash(git -C /Users/shohjahon/Desktop/topobuv1 log --oneline -1 -- backend/.env)",
+      "WebFetch(domain:www.googleapis.com)",
+      "WebSearch",
+      "WebFetch(domain:www.oauth.com)",
+      "WebFetch(domain:developers.google.com)"
+    ]
+  }
+}
