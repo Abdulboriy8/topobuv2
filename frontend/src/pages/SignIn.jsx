@@ -33,9 +33,9 @@ export default function SignIn({ navigate, lang, onAuthenticated }) {
     setError(''); setGoogleLoading(true);
     try {
       const clientId=(import.meta.env.VITE_GOOGLE_CLIENT_ID || '613289519277-secfc72t8ds0fm9cgs2q3tmd7296sinb.apps.googleusercontent.com'); if(!clientId) throw new Error('Google kirish uchun VITE_GOOGLE_CLIENT_ID sozlanishi kerak.');
-      if(!window.google?.accounts?.id){await new Promise((resolve,reject)=>{const sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';sc.onload=resolve;sc.onerror=()=>reject(new Error('Google xizmatini yuklab bo‘lmadi.'));document.head.appendChild(sc);});}
-      const credential=await new Promise((resolve,reject)=>{let done=false;const finish=(v,e)=>{if(done)return;done=true;e?reject(e):resolve(v)};window.google.accounts.id.initialize({client_id:clientId,callback:r=>finish(r.credential)});window.google.accounts.id.prompt(n=>{if(n.isNotDisplayed?.()||n.isSkippedMoment?.())finish(null,new Error('Google oynasi ochilmadi. Brauzer popup/ruxsatini tekshiring.'));});setTimeout(()=>finish(null,new Error('Google kirish bekor qilindi.')),60000);});
-      const {token,user}=await googleSignIn(credential); onAuthenticated({token,user},`Google orqali xush kelibsiz, ${user.firstName}!`);
+      if(!window.google?.accounts?.oauth2){await new Promise((resolve,reject)=>{const sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';sc.onload=resolve;sc.onerror=()=>reject(new Error('Google xizmatini yuklab bo‘lmadi.'));document.head.appendChild(sc);});}
+      const accessToken=await new Promise((resolve,reject)=>{let done=false;const finish=(v,e)=>{if(done)return;done=true;e?reject(e):resolve(v)};const client=window.google.accounts.oauth2.initTokenClient({client_id:clientId,scope:'openid email profile',callback:r=>r.error?finish(null,new Error('Google kirish bekor qilindi.')):finish(r.access_token),error_callback:()=>finish(null,new Error('Google oynasi ochilmadi. Brauzer popup blokerini tekshiring.'))});client.requestAccessToken();});
+      const {token,user}=await googleSignIn({accessToken}); onAuthenticated({token,user},`Google orqali xush kelibsiz, ${user.firstName}!`);
     }catch(err){setError(err.message||'Google orqali kirishda xatolik.')}finally{setGoogleLoading(false)}
   }
 

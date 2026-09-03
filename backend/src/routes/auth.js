@@ -41,14 +41,21 @@ router.post('/signup', async (req, res) => {
 });
 
 router.post('/google', async (req, res) => {
-  const { credential } = req.body || {};
-  if (!credential) return res.status(400).json({ error: 'Google credential yuborilmadi.' });
+  const { credential, accessToken } = req.body || {};
+  if (!credential && !accessToken) return res.status(400).json({ error: 'Google credential yuborilmadi.' });
   const clientId = process.env.GOOGLE_CLIENT_ID || '613289519277-secfc72t8ds0fm9cgs2q3tmd7296sinb.apps.googleusercontent.com';
   if (!clientId) return res.status(503).json({ error: 'Google kirish hali sozlanmagan. GOOGLE_CLIENT_ID ni backend .env fayliga kiriting.' });
   try {
-    const r = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`);
-    const info = await r.json();
-    if (!r.ok || info.aud !== clientId || info.email_verified !== 'true') return res.status(401).json({ error: 'Google akkauntini tasdiqlab bo‘lmadi.' });
+    let info;
+    if (accessToken) {
+      const r = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', { headers: { Authorization: `Bearer ${accessToken}` } });
+      info = await r.json();
+      if (!r.ok || !info.email || info.email_verified !== true) return res.status(401).json({ error: 'Google akkauntini tasdiqlab bo‘lmadi.' });
+    } else {
+      const r = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`);
+      info = await r.json();
+      if (!r.ok || info.aud !== clientId || info.email_verified !== 'true') return res.status(401).json({ error: 'Google akkauntini tasdiqlab bo‘lmadi.' });
+    }
     const email = String(info.email || '').toLowerCase();
     if (!EMAIL_RE.test(email)) return res.status(401).json({ error: 'Google email manzili noto‘g‘ri.' });
     let user = await findUserByEmail(email);

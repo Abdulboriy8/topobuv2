@@ -37,8 +37,8 @@ export function signUp({ firstName, lastName, email, phone, password }) {
   });
 }
 
-export function googleSignIn(credential) {
-  return request('/api/auth/google', { method:'POST', body: JSON.stringify({ credential }) });
+export function googleSignIn(payload) {
+  return request('/api/auth/google', { method:'POST', body: JSON.stringify(payload) });
 }
 
 export function signIn({ email, password }) {
