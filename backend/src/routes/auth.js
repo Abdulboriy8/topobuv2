@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import bcrypt from 'bcryptjs';
-import { findUserByEmail, createUser, toPublicUser, setUserRole, listUsers, updateUser, updateUserPassword, addUserCard, removeUserCard } from '../db.js';
+import { findUserByEmail, createUser, toPublicUser, setUserRole, listUsers, updateUser, updateUserPassword, addUserCard, removeUserCard, setNotify } from '../db.js';
 import { signToken } from '../utils/token.js';
 import crypto from 'node:crypto';
 import { requireAuth, requireAdmin } from '../middleware/auth.js';
@@ -167,6 +167,12 @@ router.post('/cards', requireAuth, async (req, res) => {
 
 router.delete('/cards/:cardId', requireAuth, async (req, res) => {
   const user = await removeUserCard(req.user.id, req.params.cardId);
+  res.json({ user: toPublicUser(user) });
+});
+
+// "Omborga kelganda xabar bering" — mijoz saytga keyingi kirganida ko'radi.
+router.put('/notify/:productId', requireAuth, async (req, res) => {
+  const user = await setNotify(req.user.id, String(req.params.productId), !!req.body?.on);
   res.json({ user: toPublicUser(user) });
 });
 

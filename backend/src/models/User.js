@@ -11,6 +11,8 @@ const userSchema = new mongoose.Schema(
       type: [{ id: String, last4: String, brand: String, expiryMonth: Number, expiryYear: Number }],
       default: [],
     },
+    points: { type: Number, default: 0 },
+    notify: { type: [String], default: [] }, // omborga kelishini kutayotgan mahsulotlar
     passwordHash: { type: String, required: true },
     role: { type: String, enum: ['user', 'admin'], default: 'user' },
   },

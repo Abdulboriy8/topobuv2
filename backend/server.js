@@ -8,6 +8,10 @@ import authRouter from './src/routes/auth.js';
 import productsRouter from './src/routes/products.js';
 import ordersRouter from './src/routes/orders.js';
 import uploadsRouter from './src/routes/uploads.js';
+import settingsRouter from './src/routes/settings.js';
+import promoRouter from './src/routes/promo.js';
+import reviewsRouter from './src/routes/reviews.js';
+import aiRouter from './src/routes/ai.js';
 import { connectDB } from './src/mongo.js';
 import { seedAdmin } from './src/seedAdmin.js';
 import { seedProducts } from './src/seedProducts.js';
@@ -18,6 +22,11 @@ const PORT = process.env.PORT || 4000;
 const FRONTEND_ORIGIN = process.env.FRONTEND_ORIGIN || 'http://localhost:5173';
 
 app.use(cors({ origin: FRONTEND_ORIGIN }));
+app.set('trust proxy', 1); // Render proksi ortida haqiqiy IP (so'rov cheklovi uchun)
+
+// Rasm yuboriladigan ikki manzilga kattaroq limit, qolganiga standart 100kb.
+app.use('/api/ai/photo', express.json({ limit: '6mb' }));
+app.use('/api/auth/profile', express.json({ limit: '4mb' }));
 app.use(express.json());
 
 // Uploaded product photos — publicly readable (they're product images, meant
@@ -33,6 +42,10 @@ app.use('/api/auth', authRouter);
 app.use('/api/products', productsRouter);
 app.use('/api/orders', ordersRouter);
 app.use('/api/uploads', uploadsRouter);
+app.use('/api/settings', settingsRouter);
+app.use('/api/promo', promoRouter);
+app.use('/api/reviews', reviewsRouter);
+app.use('/api/ai', aiRouter);
 
 // Fallback 404 for anything else under /api
 app.use('/api', (req, res) => {

@@ -11,6 +11,8 @@ import ReviewsPage from './admin/ReviewsPage.jsx';
 import NewsPage from './admin/NewsPage.jsx';
 import BrandsPage from './admin/BrandsPage.jsx';
 import SettingsPage from './admin/SettingsPage.jsx';
+import PromosPage from './admin/PromosPage.jsx';
+import ShopSettings from './admin/ShopSettings.jsx';
 import ProductModal from './admin/ProductModal.jsx';
 import Toast from '../components/Toast.jsx';
 import { listProducts, deleteProduct, listOrders, listUsers, updateOrderStatus } from '../api.js';
@@ -125,7 +127,10 @@ export default function Admin({ navigate, authUser, onLogout, theme, toggleTheme
       content = <DeliveryPage orders={orders} loading={loading} onChangeStatus={handleStatusChange} />;
       break;
     case 'reviews':
-      content = <ReviewsPage products={products} loading={loading} />;
+      content = <ReviewsPage products={products} loading={loading} token={token} showToast={showToast} onChanged={refetchAll} />;
+      break;
+    case 'promos':
+      content = <PromosPage token={token} showToast={showToast} />;
       break;
     case 'news':
       content = <NewsPage />;
@@ -134,7 +139,7 @@ export default function Admin({ navigate, authUser, onLogout, theme, toggleTheme
       content = <BrandsPage />;
       break;
     case 'settings':
-      content = <SettingsPage authUser={authUser} theme={theme} toggleTheme={toggleTheme} />;
+      content = <><SettingsPage authUser={authUser} theme={theme} toggleTheme={toggleTheme} /><div style={{ height: 18 }} /><ShopSettings token={token} showToast={showToast} /></>;
       break;
     default:
       content = (

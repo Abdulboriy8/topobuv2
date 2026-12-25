@@ -1,8 +1,9 @@
 import { Icon } from '../icons.jsx';
 import { CATEGORIES } from '../data/products.js';
 import { t } from '../i18n/translations.js';
+import { tx } from '../i18n/extra.js';
 
-export default function Footer({ navigate, lang }) {
+export default function Footer({ navigate, lang, settings }) {
   return (
     <footer className="site">
       <div className="footer-grid">
@@ -15,8 +16,8 @@ export default function Footer({ navigate, lang }) {
           </a>
           <p>{t(lang, 'footer.tagline')}</p>
           <div className="footer-social">
-            <a href="https://www.instagram.com/topobuv_uzbekistan/" target="_blank" rel="noopener noreferrer" aria-label="Instagram">{Icon.instagram({ width: 17, height: 17 })}</a>
-            <a href="https://t.me/Topobuv_uzbekistan" target="_blank" rel="noopener noreferrer" aria-label="Telegram">{Icon.telegram({ width: 17, height: 17 })}</a>
+            <a href={settings.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram">{Icon.instagram({ width: 17, height: 17 })}</a>
+            <a href={settings.telegram} target="_blank" rel="noopener noreferrer" aria-label="Telegram">{Icon.telegram({ width: 17, height: 17 })}</a>
             <a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer" aria-label="Facebook">{Icon.facebook({ width: 17, height: 17 })}</a>
             <a href="https://www.tiktok.com/" target="_blank" rel="noopener noreferrer" aria-label="TikTok">{Icon.tiktok({ width: 17, height: 17 })}</a>
           </div>
@@ -34,17 +35,22 @@ export default function Footer({ navigate, lang }) {
         <div className="footer-col">
           <h4>{t(lang, 'footer.customerTitle')}</h4>
           <ul>
-            <li><a onClick={() => navigate('contact')}>{t(lang, 'footer.delivery')}</a></li>
-            <li><a onClick={() => navigate('contact')}>{t(lang, 'footer.payment')}</a></li>
-            <li><a onClick={() => navigate('contact')}>{t(lang, 'footer.returns')}</a></li>
-            <li><a onClick={() => navigate('contact')}>{t(lang, 'footer.faq')}</a></li>
+            <li><a onClick={() => navigate('quiz')}>{tx(lang, 'nav_quiz')}</a></li>
+            <li><a onClick={() => navigate('track')}>{tx(lang, 'nav_track')}</a></li>
+            <li><a onClick={() => navigate('videos')}>{tx(lang, 'nav_videos')}</a></li>
+            <li><a onClick={() => navigate('news')}>{t(lang, 'nav.news')}</a></li>
+            <li><a onClick={() => navigate('about')}>{t(lang, 'nav.about')}</a></li>
+            <li><a onClick={() => navigate('faq')}>{t(lang, 'footer.delivery')}</a></li>
+            <li><a onClick={() => navigate('faq')}>{t(lang, 'footer.payment')}</a></li>
+            <li><a onClick={() => navigate('faq')}>{t(lang, 'footer.returns')}</a></li>
+            <li><a onClick={() => navigate('faq')}>{t(lang, 'footer.faq')}</a></li>
           </ul>
         </div>
         <div className="footer-col">
           <h4>{t(lang, 'footer.contactTitle')}</h4>
-          <div className="fc-item">{Icon.phone({ width: 15, height: 15 })}<span>(98) 363-80-04</span></div><div className="fc-item">{Icon.phone({ width: 15, height: 15 })}<span>(93) 388-50-98</span></div>
-          <div className="fc-item">{Icon.pin({ width: 15, height: 15 })}<span>Toshkent, Uch Qahramon bozori, E blok 3-do'kon</span></div>
-          <div className="fc-item">{Icon.mail({ width: 15, height: 15 })}<span>topobuv_uzbekistan@mail.uz</span></div>
+          <div className="fc-item">{Icon.phone({ width: 15, height: 15 })}<span>{settings.phone}</span></div>{settings.phone2 && <div className="fc-item">{Icon.phone({ width: 15, height: 15 })}<span>{settings.phone2}</span></div>}
+          <div className="fc-item">{Icon.pin({ width: 15, height: 15 })}<span>{settings.address}</span></div>
+          <div className="fc-item">{Icon.mail({ width: 15, height: 15 })}<span>{settings.email}</span></div>
         </div>
       </div>
       <div className="footer-bottom">

@@ -64,3 +64,18 @@ export async function removeUserCard(id, cardId) {
   const doc = await User.findByIdAndUpdate(id, { $pull: { savedCards: { id: cardId } } }, { new: true });
   return doc ? docToRaw(doc) : null;
 }
+
+export async function addPoints(id, n) {
+  await User.updateOne({ _id: id }, { $inc: { points: n } });
+}
+
+// Ball yetarli bo'lsagina yechadi (bir vaqtda ikki buyurtma bo'lsa ham).
+export async function spendPoints(id, n) {
+  const r = await User.updateOne({ _id: id, points: { $gte: n } }, { $inc: { points: -n } });
+  return r.modifiedCount === 1;
+}
+
+export async function setNotify(id, productId, on) {
+  const doc = await User.findByIdAndUpdate(id, on ? { $addToSet: { notify: productId } } : { $pull: { notify: productId } }, { new: true });
+  return doc ? docToRaw(doc) : null;
+}

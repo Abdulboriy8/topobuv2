@@ -25,7 +25,7 @@ async function request(path, options = {}) {
   }
 
   if (!res.ok) {
-    throw new Error((data && data.error) || `Server xatosi (${res.status})`);
+    throw Object.assign(new Error((data && data.error) || `Server xatosi (${res.status})`), { status: res.status });
   }
   return data;
 }
@@ -162,3 +162,29 @@ export async function uploadProductImage(token, file) {
   }
   return data; // { url }
 }
+
+// ---------- Sozlamalar, promokod, kuzatish, sharhlar, AI ----------
+
+const auth = (token) => ({ Authorization: `Bearer ${token}` });
+const send = (method, path, body, token) => request(path, { method, headers: token ? auth(token) : {}, body: body === undefined ? undefined : JSON.stringify(body) });
+
+export const getSettings = () => request('/api/settings');
+export const saveSettings = (token, s) => send('PUT', '/api/settings', s, token);
+
+export const checkPromo = (code) => send('POST', '/api/promo/check', { code });
+export const listPromos = (token) => request('/api/promo', { headers: auth(token) });
+export const createPromo = (token, p) => send('POST', '/api/promo', p, token);
+export const updatePromo = (token, id, p) => send('PATCH', `/api/promo/${id}`, p, token);
+export const deletePromo = (token, id) => send('DELETE', `/api/promo/${id}`, undefined, token);
+
+export const trackOrder = (number, phone) => request(`/api/orders/track?number=${encodeURIComponent(number)}&phone=${encodeURIComponent(phone)}`);
+
+export const listReviews = (productId) => request(`/api/reviews/product/${productId}`);
+export const addReview = (token, productId, r) => send('POST', `/api/reviews/product/${productId}`, r, token);
+export const listAllReviews = (token) => request('/api/reviews', { headers: auth(token) });
+export const deleteReview = (token, id) => send('DELETE', `/api/reviews/${id}`, undefined, token);
+
+export const setNotify = (token, productId, on) => send('PUT', `/api/auth/notify/${productId}`, { on }, token);
+
+export const aiChat = (messages, lang) => send('POST', '/api/ai/chat', { messages, lang });
+export const aiPhotoSearch = (image, mediaType, lang) => send('POST', '/api/ai/photo', { image, mediaType, lang });

@@ -28,6 +28,7 @@ export default function Products({
   lang,
   loading,
   onOpenDetail,
+  counts = {},
 }) {
   const visiblePages = Array.from({ length: totalPages }, (_, i) => i + 1).filter(
     (i) => i <= 3 || i === totalPages || Math.abs(i - curPage) <= 1
@@ -47,10 +48,10 @@ export default function Products({
           <aside>
             <div className="filter-box">
               <h3>{t(lang, 'products.category')}</h3>
-              {CATEGORIES.filter((c) => c.id !== 'aksiya').map((c) => (
+              {CATEGORIES.map((c) => (
                 <div key={c.id} className={`filter-cat ${filterCats.has(c.id) ? 'active' : ''}`} onClick={() => toggleCat(c.id)}>
                   <span>{t(lang, `categories.${c.id}`)}</span>
-                  <span className="count">{c.count}</span>
+                  <span className="count">{counts[c.id] || 0}</span>
                 </div>
               ))}
             </div>

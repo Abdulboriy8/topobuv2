@@ -3,6 +3,9 @@ import { CATEGORIES } from '../data/products.js';
 import ProductCard from '../components/ProductCard.jsx';
 import { ShoeArt, CAT_SHOE_TYPE } from '../shoeArt.jsx';
 import { t } from '../i18n/translations.js';
+import { tx } from '../i18n/extra.js';
+import { fmt } from '../data/products.js';
+import VideoCard from '../components/VideoCard.jsx';
 import { useEffect, useState } from 'react';
 
 const FOOTPRINTS = [
@@ -13,7 +16,12 @@ const FOOTPRINTS = [
   { x: '36%', y: '20%', r: -16 },
 ];
 
-export default function Home({ navigate, popularPicks, wish, onToggleWish, onAddToCart, onOpenDetail, lang }) {
+const SEASON_CATS = { winter: ['ishchi'], spring: ['kundalik', 'sport'], summer: ['sandal'], autumn: ['ishchi', 'klassik'] };
+
+export default function Home({ navigate, popularPicks, wish, onToggleWish, onAddToCart, onOpenDetail, lang, products, settings, recent, onClearRecent }) {
+  const season = ['winter', 'winter', 'spring', 'spring', 'spring', 'summer', 'summer', 'summer', 'autumn', 'autumn', 'autumn', 'winter'][new Date().getMonth()];
+  const seasonPicks = products.filter((p) => SEASON_CATS[season].includes(p.category) && p.stock > 0).sort((a, b) => (b.reviews || 0) - (a.reviews || 0)).slice(0, 4);
+  const cards = (list) => <div className="grid-products">{list.map((p) => <ProductCard key={p.id} p={p} wished={wish.has(p.id)} onToggleWish={onToggleWish} onAddToCart={onAddToCart} onOpenDetail={onOpenDetail} lang={lang} />)}</div>;
   const [slide, setSlide] = useState(0);
   const slides = [
     { eyebrow: 'TOP OBUV • PREMIUM', title: 'Qadamlaringizga', accent: 'uslub qo‘shing', desc: 'Zamonaviy, qulay va sifatli oyoq kiyimlar — har bir qadam uchun.', image: '/images/hero-shoe.png', cta: 'Katalogni ko‘rish' },
@@ -31,7 +39,7 @@ export default function Home({ navigate, popularPicks, wish, onToggleWish, onAdd
             <div className="eyebrow">{active.eyebrow}</div>
             <h1>{active.title}<br /><span className="accent">{active.accent}</span></h1>
             <p>{active.desc}</p>
-            <div className="hero-actions"><button className="btn btn-primary" onClick={() => navigate('products')}>{active.cta}</button><button className="btn btn-outline" onClick={() => navigate('about')}>Biz haqimizda</button></div>
+            <div className="hero-actions"><button className="btn btn-primary" onClick={() => navigate('products')}>{active.cta}</button><button className="btn btn-outline" onClick={() => navigate('quiz')}>{tx(lang, 'quiz_cta')}</button></div>
             <div className="hero-stats"><span><b>10K+</b> xaridor</span><span><b>4.9</b> reyting</span><span><b>24/7</b> yordam</span></div>
           </div>
           <div className="hero-visual">
@@ -55,7 +63,7 @@ export default function Home({ navigate, popularPicks, wish, onToggleWish, onAdd
       <div className="cat-strip home-categories">
         <div className="cat-row">
           {CATEGORIES.map((c) => (
-            <div key={c.id} className="cat-item" onClick={() => navigate('products', c.id !== 'aksiya' ? { cat: c.id } : {})}>
+            <div key={c.id} className="cat-item" onClick={() => navigate('products', { cat: c.id })}>
               <div className="cat-icon">{c.id === 'aksiya' ? Icon.award({ width: 24, height: 24 }) : <ShoeArt type={CAT_SHOE_TYPE[c.id]} style={{ width: '80%' }} />}</div>
               <span>{t(lang, `categories.${c.id}`)}</span>
             </div>
@@ -72,6 +80,36 @@ export default function Home({ navigate, popularPicks, wish, onToggleWish, onAdd
           <div className="grid-products">{popularPicks.map(p => <ProductCard key={p.id} p={p} wished={wish.has(p.id)} onToggleWish={onToggleWish} onAddToCart={onAddToCart} onOpenDetail={onOpenDetail} lang={lang} />)}</div>
         </div>
       </div>
+
+      {seasonPicks.length > 1 && (
+        <div className="products-section home-popular"><div className="container">
+          <div className="section-head"><div><div className="eyebrow">{tx(lang, 'season_kicker')}</div><h2>{tx(lang, `season_${season}`)}</h2><p className="muted">{tx(lang, 'season_sub')}</p></div></div>
+          {cards(seasonPicks)}
+        </div></div>
+      )}
+
+      {settings.bundleEnabled && (
+        <div className="container"><div className="b21">
+          <span className="b21-big">2+1</span>
+          <div><h2>{tx(lang, 'b21_title')}</h2><p>{tx(lang, 'b21_sub')}</p>
+            <ol>{['b21_s1', 'b21_s2', 'b21_s3'].map((k) => <li key={k}>{tx(lang, k)}</li>)}</ol></div>
+          <button className="btn btn-primary" onClick={() => navigate('products')}>{tx(lang, 'b21_cta')}</button>
+        </div></div>
+      )}
+
+      {settings.videos?.length > 0 && (
+        <div className="products-section home-popular"><div className="container">
+          <div className="section-head"><div><h2>{tx(lang, 'vid_title')}</h2><p className="muted">{tx(lang, 'vid_sub')}</p></div><a className="view-all" onClick={() => navigate('videos')}>{tx(lang, 'all')} {Icon.arrow({ width: 15, height: 15 })}</a></div>
+          <div className="video-grid">{settings.videos.slice(0, 4).map((v, i) => <VideoCard key={i} v={v} />)}</div>
+        </div></div>
+      )}
+
+      {recent.length > 0 && (
+        <div className="products-section home-popular"><div className="container">
+          <div className="section-head"><div><h2>{tx(lang, 'recent_title')}</h2><p className="muted">{tx(lang, 'recent_sub')}</p></div><button className="btn btn-outline btn-sm" onClick={onClearRecent}>{tx(lang, 'recent_clear')}</button></div>
+          {cards(recent)}
+        </div></div>
+      )}
 
       <div className="home-promo-wrap">
         <div className="home-promo promo-collection">
@@ -96,7 +134,7 @@ export default function Home({ navigate, popularPicks, wish, onToggleWish, onAdd
 
       <div className="home-service-strip">
         <div className="home-service-row">
-          <div><span className="service-icon">{Icon.truck({ width: 25, height: 25 })}</span><div><b>Bepul yetkazib berish</b><small>299 000 so‘mdan yuqori buyurtmalar uchun</small></div></div>
+          <div><span className="service-icon">{Icon.truck({ width: 25, height: 25 })}</span><div><b>Bepul yetkazib berish</b><small>{fmt(settings.freeFrom)}dan yuqori buyurtmalar uchun</small></div></div>
           <div><span className="service-icon">{Icon.box({ width: 25, height: 25 })}</span><div><b>30 kunlik qaytarish</b><small>Mahsulotni 30 kun ichida qaytarishingiz mumkin</small></div></div>
           <div><span className="service-icon">{Icon.award({ width: 25, height: 25 })}</span><div><b>Xavfsiz to‘lov</b><small>Ma’lumotlaringiz to‘liq himoyalangan</small></div></div>
           <div><span className="service-icon">{Icon.headset({ width: 25, height: 25 })}</span><div><b>24/7 qo‘llab-quvvatlash</b><small>Savollaringizga tezkor javob beramiz</small></div></div>

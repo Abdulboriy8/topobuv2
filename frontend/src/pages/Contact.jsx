@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Icon } from '../icons.jsx';
 import { t } from '../i18n/translations.js';
+import { tx } from '../i18n/extra.js';
 
-export default function Contact({ navigate, lang }) {
+export default function Contact({ navigate, lang, settings }) {
   const [formSent, setFormSent] = useState(false);
 
   function handleSubmit(e) {
@@ -24,17 +25,18 @@ export default function Contact({ navigate, lang }) {
             <p>{t(lang, 'contact.desc')}</p>
             <div className="contact-item">
               <div className="ci">{Icon.phone({ width: 18, height: 18 })}</div>
-              <div><h4>{t(lang, 'contact.phone')}</h4><p>+998 (98) 383-80-00</p></div>
+              <div><h4>{t(lang, 'contact.phone')}</h4><p>{[settings.phone, settings.phone2].filter(Boolean).map((p) => <a key={p} href={`tel:${p.replace(/[^\d+]/g, '')}`} style={{ display: 'block' }}>{p}</a>)}</p></div>
             </div>
             <div className="contact-item">
               <div className="ci">{Icon.mail({ width: 18, height: 18 })}</div>
-              <div><h4>{t(lang, 'contact.email')}</h4><p>topobuv_uzbekistan@mail.uz</p></div>
+              <div><h4>{t(lang, 'contact.email')}</h4><p>{settings.email}</p></div>
             </div>
             <div className="contact-item">
               <div className="ci">{Icon.pin({ width: 18, height: 18 })}</div>
-              <div><h4>{t(lang, 'contact.address')}</h4><p>Toshkent, Uch Qahramon bozori, E blok 3-do'kon</p></div>
+              <div><h4>{t(lang, 'contact.address')}</h4><p>{settings.address}</p></div>
             </div>
-            <div className="contact-map">{Icon.pin({ width: 18, height: 18 })} {t(lang, 'contact.mapPlaceholder')}</div>
+            {settings.address && <iframe className="contact-map" src={`https://www.google.com/maps?q=${encodeURIComponent(settings.address)}&output=embed`} title={settings.address} loading="lazy" />}
+            <a className="view-all" onClick={() => navigate('faq')}>{tx(lang, 'faq_link')}</a>
           </div>
 
           <form className="contact-form" onSubmit={handleSubmit}>

@@ -1,10 +1,17 @@
-import { useState, useMemo, useEffect, useCallback } from 'react';
+import { useState, useMemo, useEffect, useCallback, useRef } from 'react';
 import Header from './components/Header.jsx';
 import Footer from './components/Footer.jsx';
 import CartPanel from './components/CartPanel.jsx';
 import Toast from './components/Toast.jsx';
 import ProductDetailModal from './components/ProductDetailModal.jsx';
-import CheckoutModal from './components/CheckoutModal.jsx';
+import CheckoutModal, { OrderSuccess } from './components/CheckoutModal.jsx';
+import AiChat from './components/AiChat.jsx';
+import FloatingActions from './components/FloatingActions.jsx';
+import { searchProducts } from './components/SearchSuggest.jsx';
+import Quiz from './pages/Quiz.jsx';
+import Track from './pages/Track.jsx';
+import Faq from './pages/Faq.jsx';
+import Videos from './pages/Videos.jsx';
 import Profile from './pages/Profile.jsx';
 import Wishlist from './pages/Wishlist.jsx';
 import Home from './pages/Home.jsx';
@@ -15,27 +22,62 @@ import Contact from './pages/Contact.jsx';
 import SignIn from './pages/SignIn.jsx';
 import SignUp from './pages/SignUp.jsx';
 import Admin from './pages/Admin.jsx';
-import { t } from './i18n/translations.js';
-import { fetchMe, logout as apiLogout, listProducts, createOrder } from './api.js';
-import { Icon } from './icons.jsx';
+import { t, productName } from './i18n/translations.js';
+import { tx } from './i18n/extra.js';
+import { computeTotals } from './utils/pricing.js';
+import { CATEGORIES, isOnSale } from './data/products.js';
+import { fetchMe, logout as apiLogout, listProducts, createOrder, getSettings, checkPromo, setNotify } from './api.js';
 
 const PER_PAGE = 8;
+const MAX_PRICE = 850000; // slayder oxiri — "cheklovsiz" degani
+const PAGES = ['home', 'products', 'about', 'news', 'contact', 'wishlist', 'profile', 'signin', 'signup', 'admin', 'quiz', 'track', 'faq', 'videos'];
+const PRIVATE_PAGES = ['profile', 'admin'];
+
+// Server javob berguncha (yoki bermasa) ishlatiladigan qiymatlar.
+const DEFAULT_SETTINGS = {
+  phone: '+998 98 363 80 04', phone2: '+998 93 388 50 98', email: 'topobuv_uzbekistan@mail.uz',
+  address: "Toshkent, Uch Qahramon bozori, E blok 3-do'kon",
+  instagram: 'https://www.instagram.com/topobuv_uzbekistan/', telegram: 'https://t.me/Topobuv_uzbekistan',
+  deliveryPrice: 25000, freeFrom: 500000, announce: '', bundleEnabled: false, giftWrapPrice: 0, cashbackPercent: 0, maxPointsPercent: 0, videos: [], ai: false,
+};
+
+function load(key, fallback) {
+  try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
+}
+function useStored(key, fallback) {
+  const [v, setV] = useState(() => load(key, fallback));
+  useEffect(() => { try { localStorage.setItem(key, JSON.stringify(v)); } catch {} }, [key, v]);
+  return [v, setV];
+}
+const lineKey = (c) => [c.id, c.size ?? '', c.color ?? ''].join('|');
+// Manzil: #/products — sahifa, #/p/<id> — mahsulot (ulashish uchun)
+function parseHash() {
+  const [, a, b] = window.location.hash.split('/');
+  if (a === 'p' && b) return { product: b };
+  return { page: PAGES.includes(a) ? a : null };
+}
 
 export default function App() {
   const [authUser, setAuthUser] = useState(null);
   const [authChecking, setAuthChecking] = useState(true);
-  const [page, setPage] = useState('signin');
+  const [page, setPage] = useState(() => { const p = parseHash().page; return p && !PRIVATE_PAGES.includes(p) ? p : 'home'; });
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
-  const [cart, setCart] = useState([]); // {id, qty}
-  const [wish, setWish] = useState(new Set());
+  const [cart, setCart] = useStored('tb-cart', []); // {id, size, color, qty}
+  const [wishIds, setWishIds] = useStored('tb-wish', []);
+  const wish = useMemo(() => new Set(wishIds), [wishIds]);
+  const [recentIds, setRecentIds] = useStored('tb-recent', []);
+  const [promo, setPromo] = useStored('tb-promo', null);
+  const [settings, setSettings] = useState(DEFAULT_SETTINGS);
+  const [doneOrder, setDoneOrder] = useState(null);
+  const checkoutAfterLogin = useRef(false);
   const [toast, setToast] = useState({ show: false, msg: '' });
   const [query, setQuery] = useState('');
   const [filterCats, setFilterCats] = useState(new Set());
   const [filterSizes, setFilterSizes] = useState(new Set());
   const [filterColors, setFilterColors] = useState(new Set());
-  const [maxPrice, setMaxPrice] = useState(850000);
+  const [maxPrice, setMaxPrice] = useState(MAX_PRICE);
   const [sort, setSort] = useState('popular');
   const [pageNum, setPageNum] = useState(1);
   const [theme, setTheme] = useState(() => (typeof window !== 'undefined' && localStorage.getItem('tb-theme')) || 'dark');
@@ -45,7 +87,7 @@ export default function App() {
   const [productsLoading, setProductsLoading] = useState(true);
   const [checkingOut, setCheckingOut] = useState(false);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
-  const [selectedProductId, setSelectedProductId] = useState(null);
+  const [selectedProductId, setSelectedProductId] = useState(() => parseHash().product || null);
 
   const refetchProducts = useCallback(() => {
     setProductsLoading(true);
@@ -67,10 +109,12 @@ export default function App() {
     fetchMe(token)
       .then(({ user }) => {
         setAuthUser(user);
-        setPage(user.role === 'admin' ? 'admin' : 'home');
+        const { page: p, product } = parseHash();
+        if (p) setPage(p === 'admin' && user.role !== 'admin' ? 'home' : p);
+        else if (!product && user.role === 'admin') setPage('admin');
       })
-      .catch(() => {
-        localStorage.removeItem('tb-token');
+      .catch((err) => {
+        if (err.status === 401) localStorage.removeItem('tb-token');
       })
       .finally(() => setAuthChecking(false));
   }, []);
@@ -80,7 +124,29 @@ export default function App() {
   // having it ready as soon as the app boots).
   useEffect(() => {
     refetchProducts();
+    getSettings().then((r) => setSettings({ ...DEFAULT_SETTINGS, ...r.settings })).catch(() => {});
   }, [refetchProducts]);
+
+  // Brauzerning orqaga/oldinga tugmalari
+  useEffect(() => {
+    function onPop() {
+      const { page: p, product } = parseHash();
+      setSelectedProductId(product || null);
+      if (product) return;
+      const next = p || 'home';
+      setPage(PRIVATE_PAGES.includes(next) && (!authUser || (next === 'admin' && authUser.role !== 'admin')) ? (authUser ? 'home' : 'signin') : next);
+    }
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, [authUser]);
+
+  // "Kelganda xabar bering": kutilgan mahsulot yana sotuvda bo'lsa, bir marta aytamiz.
+  useEffect(() => {
+    const back = products.find((p) => p.stock > 0 && (authUser?.notify || []).includes(p.id));
+    if (!back) return;
+    showToast(tx(lang, 'notify_back', { p: productName(back, lang) }));
+    setNotify(localStorage.getItem('tb-token'), back.id, false).then(({ user }) => setAuthUser(user)).catch(() => {});
+  }, [products, authUser]);
 
   useEffect(() => {
     localStorage.setItem('tb-theme', theme);
@@ -100,8 +166,6 @@ export default function App() {
   }
 
   function navigate(p, opts = {}) {
-    const publicPages = ['signin', 'signup'];
-
     if (p === 'admin') {
       if (!authUser) {
         p = 'signin';
@@ -109,11 +173,13 @@ export default function App() {
         p = 'home';
         showToast("Sizda admin panelga kirish huquqi yo'q.");
       }
-    } else if (!authUser && !publicPages.includes(p)) {
+    } else if (!authUser && PRIVATE_PAGES.includes(p)) {
       p = 'signin';
     }
 
     setPage(p);
+    setSelectedProductId(null);
+    window.history.pushState(null, '', `#/${p}`);
     setMobileNavOpen(false);
     if (opts.cat) setFilterCats(new Set([opts.cat]));
     if (p === 'products') setPageNum(1);
@@ -125,7 +191,11 @@ export default function App() {
   function handleAuthenticated({ token, user }, welcomeMsg) {
     localStorage.setItem('tb-token', token);
     setAuthUser(user);
-    setPage(user.role === 'admin' ? 'admin' : 'home');
+    const next = user.role === 'admin' ? 'admin' : 'home';
+    setPage(next);
+    window.history.replaceState(null, '', `#/${next}`);
+    if (checkoutAfterLogin.current && next === 'home' && cart.length) setCheckoutOpen(true);
+    checkoutAfterLogin.current = false;
     window.scrollTo({ top: 0, behavior: 'smooth' });
     showToast(welcomeMsg);
   }
@@ -135,7 +205,8 @@ export default function App() {
     if (token) apiLogout(token);
     localStorage.removeItem('tb-token');
     setAuthUser(null);
-    setPage('signin');
+    setPage('home');
+    window.history.replaceState(null, '', '#/home');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -145,37 +216,68 @@ export default function App() {
 
   function openProductDetail(product) {
     setSelectedProductId(product.id);
+    window.history.pushState(null, '', `#/p/${product.id}`);
+    setRecentIds((prev) => [product.id, ...prev.filter((x) => x !== product.id)].slice(0, 8));
   }
   function closeProductDetail() {
     setSelectedProductId(null);
+    window.history.replaceState(null, '', `#/${page}`);
   }
 
-  function addToCart(id) {
-    setCart((prev) => {
-      const existing = prev.find((c) => c.id === id);
-      if (existing) return prev.map((c) => (c.id === id ? { ...c, qty: c.qty + 1 } : c));
-      return [...prev, { id, qty: 1 }];
-    });
-    showToast(t(lang, 'products.addToCart'));
+  // true — savatga tushdi. O'lcham/rang kerak bo'lsa, tanlash uchun mahsulot oynasini ochadi.
+  function addToCart(id, { size = null, color = null, qty = 1 } = {}) {
+    const p = findProduct(id);
+    if (!p) return false;
+    if ((p.sizes?.length && !size) || (p.colors?.length && !color)) { openProductDetail(p); return false; }
+    const room = p.stock - cart.filter((c) => c.id === id).reduce((s, c) => s + c.qty, 0);
+    if (room < qty) { showToast(tx(lang, room > 0 || p.stock > 0 ? 'only_left' : 'sold_out', { n: p.stock })); return false; }
+    const line = { id, size, color, qty };
+    setCart((prev) => prev.some((c) => lineKey(c) === lineKey(line))
+      ? prev.map((c) => (lineKey(c) === lineKey(line) ? { ...c, qty: c.qty + qty } : c))
+      : [...prev, line]);
+    showToast(tx(lang, 'added'));
+    return true;
   }
-  function changeQty(id, delta) {
-    setCart((prev) => prev.map((c) => (c.id === id ? { ...c, qty: c.qty + delta } : c)).filter((c) => c.qty > 0));
+  function changeQty(key, delta) {
+    const line = cart.find((c) => lineKey(c) === key);
+    const p = line && findProduct(line.id);
+    if (!p) return;
+    if (delta > 0 && cart.filter((c) => c.id === p.id).reduce((s, c) => s + c.qty, 0) >= p.stock) return showToast(tx(lang, 'only_left', { n: p.stock }));
+    setCart((prev) => prev.map((c) => (lineKey(c) === key ? { ...c, qty: c.qty + delta } : c)).filter((c) => c.qty > 0));
   }
-  function removeFromCart(id) {
-    setCart((prev) => prev.filter((c) => c.id !== id));
+  function removeFromCart(key) {
+    setCart((prev) => prev.filter((c) => lineKey(c) !== key));
   }
   function toggleWish(id) {
-    setWish((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) {
-        next.delete(id);
-        showToast('Sevimlilardan olib tashlandi');
-      } else {
-        next.add(id);
-        showToast("Sevimlilarga qo'shildi");
-      }
-      return next;
-    });
+    const has = wish.has(id);
+    setWishIds((prev) => (has ? prev.filter((x) => x !== id) : [...prev, id]));
+    showToast(has ? 'Sevimlilardan olib tashlandi' : "Sevimlilarga qo'shildi");
+  }
+  function openCheckout() {
+    setCartOpen(false);
+    if (authUser) return setCheckoutOpen(true);
+    checkoutAfterLogin.current = true;
+    showToast(tx(lang, 'login_to_order'));
+    navigate('signin');
+  }
+  function buyNow(id, opts) {
+    if (!addToCart(id, opts)) return;
+    closeProductDetail();
+    openCheckout();
+  }
+  async function handleNotify(productId, on) {
+    if (!authUser) { showToast(tx(lang, 'notify_login')); return navigate('signin'); }
+    try { setAuthUser((await setNotify(localStorage.getItem('tb-token'), productId, on)).user); } catch (err) { showToast(err.message); }
+  }
+  function reorder(order) {
+    const add = order.items
+      .map((i) => ({ i, p: findProduct(i.productId) }))
+      .filter(({ i, p }) => p && p.stock > 0 && (!p.sizes?.length || p.sizes.includes(i.size)) && (!p.colors?.length || p.colors.includes(i.color)))
+      .map(({ i, p }) => ({ id: p.id, size: i.size ?? null, color: i.color ?? null, qty: Math.min(i.qty, p.stock) }));
+    if (!add.length) return showToast(tx(lang, 'sold_out'));
+    setCart((prev) => [...prev.filter((c) => !add.some((a) => lineKey(a) === lineKey(c))), ...add]);
+    showToast(tx(lang, 'reordered'));
+    setCartOpen(true);
   }
   function toggleCat(cat) {
     setFilterCats((prev) => {
@@ -205,38 +307,41 @@ export default function App() {
     setFilterCats(new Set());
     setFilterSizes(new Set());
     setFilterColors(new Set());
-    setMaxPrice(850000);
+    setMaxPrice(MAX_PRICE);
     setQuery('');
     setPageNum(1);
   }
 
-  async function handleCheckout(details) {
-    if (!authUser || cart.length === 0) return;
+  async function handleCheckout(details, onError) {
+    if (!authUser || !lines.length) return;
     setCheckingOut(true);
+    const token = localStorage.getItem('tb-token');
     try {
-      const items = cart.map((c) => ({ productId: c.id, qty: c.qty }));
-      const { order } = await createOrder(localStorage.getItem('tb-token'), items, details);
-      setCart([]); setCartOpen(false); setCheckoutOpen(false);
-      showToast(`Buyurtmangiz qabul qilindi! (${order.number})`);
+      const items = lines.map((l) => ({ productId: l.p.id, qty: l.qty, size: l.size, color: l.color }));
+      const { order } = await createOrder(token, items, { ...details, promoCode: promo?.code });
+      setCart([]); setPromo(null); setCheckoutOpen(false); setDoneOrder(order);
       refetchProducts();
-    } catch (err) { showToast(err.message); } finally { setCheckingOut(false); }
+      fetchMe(token).then(({ user }) => setAuthUser(user)).catch(() => {});
+    } catch (err) { onError(err.message); } finally { setCheckingOut(false); }
   }
 
-  const cartCount = useMemo(() => cart.reduce((s, c) => s + c.qty, 0), [cart]);
-  const cartTotal = useMemo(() => cart.reduce((s, c) => { const p = findProduct(c.id); return s + (p ? p.price * c.qty : 0); }, 0), [cart, products]);
+  const lines = useMemo(() => cart.map((c) => ({ ...c, key: lineKey(c), p: findProduct(c.id) })).filter((l) => l.p), [cart, products]);
+  const cartCount = lines.reduce((s, l) => s + l.qty, 0);
+  const cartTotals = computeTotals({ lines: lines.map((l) => ({ price: l.p.price, qty: l.qty })), promoPercent: promo?.percent, settings });
+  const recent = recentIds.map(findProduct).filter(Boolean).slice(0, 4);
+  const counts = useMemo(() => Object.fromEntries(CATEGORIES.map((c) => [c.id, products.filter((p) => (c.id === 'aksiya' ? isOnSale(p) : p.category === c.id)).length])), [products]);
 
   const filtered = useMemo(() => {
-    let list = products.slice();
-    if (query) list = list.filter((p) => p.name.toLowerCase().includes(query.toLowerCase()));
-    if (filterCats.size) list = list.filter((p) => filterCats.has(p.category));
+    let list = searchProducts(products, query, lang).slice();
+    if (filterCats.size) list = list.filter((p) => filterCats.has(p.category) || (filterCats.has('aksiya') && isOnSale(p)));
     if (filterSizes.size) list = list.filter((p) => (p.sizes || []).some((s) => filterSizes.has(s)));
     if (filterColors.size) list = list.filter((p) => (p.colors || []).some((c) => filterColors.has(c)));
-    list = list.filter((p) => p.price <= maxPrice);
+    if (maxPrice < MAX_PRICE) list = list.filter((p) => p.price <= maxPrice);
     if (sort === 'price-asc') list.sort((a, b) => a.price - b.price);
     else if (sort === 'price-desc') list.sort((a, b) => b.price - a.price);
     else if (sort === 'rating') list.sort((a, b) => b.rating - a.rating);
     return list;
-  }, [products, query, filterCats, filterSizes, filterColors, maxPrice, sort]);
+  }, [products, query, lang, filterCats, filterSizes, filterColors, maxPrice, sort]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
   const curPage = Math.min(pageNum, totalPages);
@@ -267,6 +372,7 @@ export default function App() {
 
   return (
     <div className="tb-root" data-theme={theme}>
+      {settings.announce && <div className="announce">{settings.announce}</div>}
       <Header
         page={page}
         navigate={navigate}
@@ -286,13 +392,20 @@ export default function App() {
         theme={theme}
         toggleTheme={toggleTheme}
         authUser={authUser}
-        onLogout={handleLogout}
+        products={products}
+        settings={settings}
+        onOpenDetail={openProductDetail}
+        onAddToCart={addToCart}
       />
 
       <main>
         {page === 'home' && (
-          <Home navigate={navigate} popularPicks={popularPicks} wish={wish} onToggleWish={toggleWish} onAddToCart={addToCart} onOpenDetail={openProductDetail} lang={lang} />
+          <Home navigate={navigate} popularPicks={popularPicks} wish={wish} onToggleWish={toggleWish} onAddToCart={addToCart} onOpenDetail={openProductDetail} lang={lang} products={products} settings={settings} recent={recent} onClearRecent={() => setRecentIds([])} />
         )}
+        {page === 'quiz' && <Quiz products={products} wish={wish} onToggleWish={toggleWish} onAddToCart={addToCart} onOpenDetail={openProductDetail} navigate={navigate} lang={lang} />}
+        {page === 'track' && <Track lang={lang} />}
+        {page === 'faq' && <Faq navigate={navigate} lang={lang} />}
+        {page === 'videos' && <Videos settings={settings} lang={lang} />}
         {page === 'products' && (
           <Products
             navigate={navigate}
@@ -318,42 +431,57 @@ export default function App() {
             onOpenDetail={openProductDetail}
             lang={lang}
             loading={productsLoading}
+            counts={counts}
           />
         )}
         {page === 'about' && <About lang={lang} />}
         {page === 'news' && <News navigate={navigate} lang={lang} />}
-        {page === 'contact' && <Contact navigate={navigate} lang={lang} />}
+        {page === 'contact' && <Contact navigate={navigate} lang={lang} settings={settings} />}
         {page === 'wishlist' && <Wishlist products={products} wish={wish} onToggleWish={toggleWish} onAddToCart={addToCart} onOpenDetail={openProductDetail} navigate={navigate} lang={lang} />}
-        {page === 'profile' && authUser && <Profile user={authUser} token={localStorage.getItem('tb-token')} onUser={setAuthUser} navigate={navigate} lang={lang} onLogout={handleLogout} />}
+        {page === 'profile' && authUser && <Profile user={authUser} token={localStorage.getItem('tb-token')} onUser={setAuthUser} navigate={navigate} lang={lang} onLogout={handleLogout} settings={settings} onReorder={reorder} />}
         {page === 'signin' && <SignIn navigate={navigate} lang={lang} onAuthenticated={handleAuthenticated} />}
         {page === 'signup' && <SignUp navigate={navigate} lang={lang} onAuthenticated={handleAuthenticated} />}
       </main>
 
-      <Footer navigate={navigate} lang={lang} />
+      <Footer navigate={navigate} lang={lang} settings={settings} />
+      <FloatingActions settings={settings} lang={lang} />
+      {settings.ai && <AiChat products={products} onOpenDetail={openProductDetail} lang={lang} />}
 
       <CartPanel
         cartOpen={cartOpen}
         setCartOpen={setCartOpen}
-        cart={cart}
-        products={products}
+        lines={lines}
+        totals={cartTotals}
+        settings={settings}
         changeQty={changeQty}
         removeFromCart={removeFromCart}
-        cartTotal={cartTotal}
         navigate={navigate}
         lang={lang}
-        checkingOut={checkingOut}
-        onCheckout={() => setCheckoutOpen(true)}
+        onCheckout={openCheckout}
+        promo={promo}
+        onApplyPromo={async (code) => setPromo(await checkPromo(code))}
+        onRemovePromo={() => setPromo(null)}
       />
 
       <Toast show={toast.show} msg={toast.msg} />
-      {checkoutOpen && (
-        <CheckoutModal savedCards={authUser?.savedCards || []} cart={cart} products={products} total={cartTotal + (cartTotal > 500000 ? 0 : 25000)} onClose={() => setCheckoutOpen(false)} onSubmit={handleCheckout} loading={checkingOut} />
+      {checkoutOpen && authUser && lines.length > 0 && (
+        <CheckoutModal user={authUser} lines={lines} settings={settings} promo={promo} onClose={() => setCheckoutOpen(false)} onSubmit={handleCheckout} loading={checkingOut} lang={lang} />
       )}
+      {doneOrder && <OrderSuccess order={doneOrder} lang={lang} onClose={() => setDoneOrder(null)} onTrack={() => { setDoneOrder(null); navigate('track'); }} />}
 
       {selectedProductId && (
         <ProductDetailModal
           product={findProduct(selectedProductId)}
-          wished={wish.has(selectedProductId)}
+          products={products}
+          wish={wish}
+          onBuyNow={buyNow}
+          onOpenDetail={openProductDetail}
+          onNotify={handleNotify}
+          onReviewed={refetchProducts}
+          user={authUser}
+          settings={settings}
+          navigate={navigate}
+          showToast={showToast}
           onToggleWish={toggleWish}
           onAddToCart={addToCart}
           onClose={closeProductDetail}

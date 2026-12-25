@@ -8,6 +8,7 @@ export const NAV_ITEMS = [
   { id: 'categories', icon: 'listCheck', label: 'Kategoriyalar' },
   { id: 'users', icon: 'usersGroup', label: 'Foydalanuvchilar' },
   { id: 'sale', icon: 'tag', label: 'Aksiya va chegirmalar' },
+  { id: 'promos', icon: 'coin', label: 'Promokodlar' },
   { id: 'news', icon: 'megaphone', label: 'Yangiliklar' },
   { id: 'brands', icon: 'star', label: 'Brendlar' },
   { id: 'reviews', icon: 'chat', label: 'Sharhlar' },

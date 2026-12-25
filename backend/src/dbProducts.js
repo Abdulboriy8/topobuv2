@@ -59,6 +59,12 @@ export async function deleteProduct(id) {
   }
 }
 
+export async function releaseStock(items) {
+  for (const { productId, qty } of items) {
+    await Product.updateOne({ _id: productId }, { $inc: { stock: qty } });
+  }
+}
+
 // Atomically reduces stock for each ordered line, item by item. Each update
 // only succeeds if there's still enough stock at the moment it runs (the
 // `stock: { $gte: qty }` condition), so two people buying the last pair at
@@ -84,9 +90,7 @@ export async function reserveStock(items) {
   } catch (err) {
     // Roll back whatever succeeded before the failure, so a partially
     // processed order never silently leaves stock counts wrong.
-    for (const { productId, qty } of applied) {
-      await Product.findByIdAndUpdate(productId, { $inc: { stock: qty } });
-    }
+    await releaseStock(applied);
     throw err;
   }
 }

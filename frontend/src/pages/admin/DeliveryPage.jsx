@@ -45,7 +45,7 @@ export default function DeliveryPage({ orders, loading, onChangeStatus }) {
                 <tr key={o.id}>
                   <td>{o.number}</td>
                   <td>{o.customerName || o.customerEmail}</td>
-                  <td style={{ color: 'var(--text-mute)', fontSize: 12.5 }}>Buyurtma tafsilotlarida yo'q</td>
+                  <td style={{ fontSize: 12.5 }}>{o.fulfillment === 'pickup' ? "🏪 Do'kondan olib ketadi" : [o.region, o.address].filter(Boolean).join(', ') || 'GPS lokatsiya'}{o.phone && <div style={{ color: 'var(--text-mute)' }}>{o.phone}</div>}</td>
                   <td>{fmt(o.total)}</td>
                   <td>
                     <select className="status-select" value={o.status} onChange={(e) => onChangeStatus(o.id, e.target.value)}>

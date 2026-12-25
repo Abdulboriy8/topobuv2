@@ -60,16 +60,26 @@ export default function OrdersPage({ orders, loading, onChangeStatus }) {
                   <td>
                     <div>{o.customerName || '—'}</div>
                     <div style={{ fontSize: 11.5, color: 'var(--text-mute)' }}>{o.customerEmail}</div>
+                    {o.phone && <a href={`tel:${o.phone.replace(/[^\d+]/g, '')}`} style={{ fontSize: 12, color: 'var(--gold-bright)' }}>{o.phone}</a>}
                   </td>
                   <td style={{ maxWidth: 260 }}>
-                    {o.items.map((it) => `${it.name} ×${it.qty}`).join(', ')}
+                    {o.items.map((it) => `${it.name}${it.size ? ` (${[it.size, it.color].filter(Boolean).join(', ')})` : ''} ×${it.qty}`).join(', ')}
+                    {o.giftWrap && <div style={{ fontSize: 11.5 }}>🎁 Sovg'a qadog'i{o.giftNote ? `: «${o.giftNote}»` : ''}</div>}
+                    {o.note && <div style={{ fontSize: 11.5, color: 'var(--text-mute)' }}>✎ {o.note}</div>}
                   </td>
-                  <td>{fmt(o.total)}</td>
+                  <td>
+                    {fmt(o.total)}
+                    <div style={{ fontSize: 11, color: 'var(--text-mute)' }}>
+                      {o.bundleDiscount > 0 && <div>2+1: −{fmt(o.bundleDiscount)}</div>}
+                      {o.promoDiscount > 0 && <div>{o.promoCode}: −{fmt(o.promoDiscount)}</div>}
+                      {o.pointsUsed > 0 && <div>Ball: −{fmt(o.pointsUsed)}</div>}
+                    </div>
+                  </td>
                   <td><b>{o.paymentMethod === 'karta' ? '💳 Karta' : '💵 Naqd'}</b>{o.cardLast4 && <div style={{fontSize:11,color:'var(--text-mute)'}}>•••• {o.cardLast4}</div>}</td>
                   <td>{o.fulfillment === 'delivery' ? '🚚 Yetkazish' : '🏪 Do‘kon'}</td>
-                  <td>{o.fulfillment === 'delivery' ? <><div>{o.address || 'GPS lokatsiya'}</div>{o.location?.lat && <a href={`https://www.google.com/maps?q=${o.location.lat},${o.location.lng}`} target="_blank" rel="noreferrer" style={{color:'var(--gold-bright)',fontSize:11}}>Xaritada ochish</a>}</> : 'Do‘kondan olib ketish'}</td>
+                  <td>{o.fulfillment === 'delivery' ? <><div>{[o.region, o.address].filter(Boolean).join(', ') || 'GPS lokatsiya'}</div>{o.location?.lat && <a href={`https://www.google.com/maps?q=${o.location.lat},${o.location.lng}`} target="_blank" rel="noreferrer" style={{color:'var(--gold-bright)',fontSize:11}}>Xaritada ochish</a>}</> : 'Do‘kondan olib ketish'}</td>
                   <td>
-                    <select className="status-select" value={o.status} onChange={(e) => onChangeStatus(o.id, e.target.value)}>
+                    <select className="status-select" value={o.status} disabled={o.status === 'bekor'} onChange={(e) => onChangeStatus(o.id, e.target.value)}>
                       {Object.keys(STATUS_LABEL).map((k) => (
                         <option key={k} value={k}>{STATUS_LABEL[k]}</option>
                       ))}

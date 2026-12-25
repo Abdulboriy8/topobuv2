@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import { Icon } from '../icons.jsx';
 import { t, LANGS } from '../i18n/translations.js';
+import { tx } from '../i18n/extra.js';
+import SearchSuggest from './SearchSuggest.jsx';
+import PhotoSearch from './PhotoSearch.jsx';
 
 export default function Header({
   page,
@@ -21,22 +24,44 @@ export default function Header({
   theme,
   toggleTheme,
   authUser,
-  onLogout,
+  products,
+  settings,
+  onOpenDetail,
+  onAddToCart,
 }) {
   const [langOpen, setLangOpen] = useState(false);
+  const [suggest, setSuggest] = useState(false);
 
   const NAV_LINKS = [
     { id: 'home', label: t(lang, 'nav.home') },
     { id: 'products', label: t(lang, 'nav.products') },
-    { id: 'news', label: t(lang, 'nav.news') },
-    { id: 'about', label: t(lang, 'nav.about') },
+    { id: 'quiz', label: tx(lang, 'nav_quiz') },
+    { id: 'track', label: tx(lang, 'nav_track') },
     { id: 'contact', label: t(lang, 'nav.contact') },
   ];
+  // Tor menyuda joy yetmaydi — mobil menyu va futerda ko'rinadi.
+  const EXTRA_LINKS = [{ id: 'news', label: t(lang, 'nav.news') }, { id: 'about', label: t(lang, 'nav.about') }, { id: 'videos', label: tx(lang, 'nav_videos') }, { id: 'faq', label: tx(lang, 'nav_faq') }];
 
   function handleSearchChange(e) {
     setQuery(e.target.value);
-    if (e.target.value && page !== 'products') navigate('products');
+    setSuggest(true);
   }
+  const searchInput = (
+    <input
+      type="text"
+      placeholder={t(lang, 'header.search')}
+      value={query}
+      onChange={handleSearchChange}
+      onFocus={() => setSuggest(true)}
+      onBlur={() => setSuggest(false)}
+      onKeyDown={(e) => { if (e.key === 'Enter') { setSuggest(false); navigate('products'); } if (e.key === 'Escape') setSuggest(false); }}
+    />
+  );
+  const suggestions = suggest && (
+    <SearchSuggest products={products} query={query} lang={lang}
+      onPick={(p) => { setSuggest(false); setMobileNavOpen(false); onOpenDetail(p); }}
+      onAll={() => { setSuggest(false); navigate('products'); }} />
+  );
 
   return (
     <header className="site">
@@ -49,25 +74,17 @@ export default function Header({
           </div>
         </a>
 
-        {authUser && (
           <button className="icon-btn mobile-toggle" onClick={() => setMobileNavOpen((v) => !v)} aria-label="Menyu">
             {Icon.menu({ width: 22, height: 22 })}
           </button>
-        )}
 
-        {authUser && (
           <nav className={`main-nav ${mobileNavOpen ? 'open' : ''}`}>
             {/* Search / theme / language move in here on small screens — see .mobile-nav-extras CSS */}
             <div className="mobile-nav-extras">
               <div className="mobile-search-row">
                 {Icon.search({ width: 16, height: 16 })}
-                <input
-                  type="text"
-                  placeholder={t(lang, 'header.search')}
-                  value={query}
-                  onChange={handleSearchChange}
-                  onKeyDown={(e) => { if (e.key === 'Enter') navigate('products'); }}
-                />
+                {searchInput}
+                {suggestions}
               </div>
               <button className="mobile-extra-btn" onClick={toggleTheme}>
                 {theme === 'dark' ? Icon.sun({ width: 17, height: 17 }) : Icon.moon({ width: 17, height: 17 })}
@@ -87,27 +104,18 @@ export default function Header({
                 {l.label}
               </a>
             ))}
+            {EXTRA_LINKS.map((l) => <a key={l.id} className={`nav-extra ${page === l.id ? 'active' : ''}`} onClick={() => navigate(l.id)}>{l.label}</a>)}
           </nav>
-        )}
 
         <div className="header-actions">
-          {authUser && (
-            <>
-              <div className={`search-box ${searchOpen ? 'open' : ''}`}>
+              <div className="search-wrap"><div className={`search-box ${searchOpen ? 'open' : ''}`}>
                 {Icon.search({ width: 16, height: 16 })}
-                <input
-                  type="text"
-                  placeholder={t(lang, 'header.search')}
-                  value={query}
-                  onChange={handleSearchChange}
-                  onKeyDown={(e) => { if (e.key === 'Enter') navigate('products'); }}
-                />
-              </div>
+                {searchInput}
+              </div>{searchOpen && suggestions}</div>
+              {settings.ai && <PhotoSearch products={products} onOpenDetail={onOpenDetail} onAddToCart={onAddToCart} lang={lang} />}
               <button className="icon-btn header-search-toggle" onClick={() => setSearchOpen((v) => !v)} aria-label={t(lang, 'header.search')}>
                 {Icon.search({ width: 19, height: 19 })}
               </button>
-            </>
-          )}
 
           <button
             className="icon-btn header-theme-toggle"
@@ -143,14 +151,12 @@ export default function Header({
             )}
           </div>
 
-          {authUser ? (
-            <>
               <button className="icon-btn" onClick={onOpenWishHint} aria-label={t(lang, 'header.wishlist')}>
                 {Icon.heart({ width: 19, height: 19 }, false)}
                 {wishCount > 0 && <span className="cart-count">{wishCount}</span>}
               </button>
 
-              <button
+              {authUser ? <button
                 className="icon-btn profile-trigger"
                 onClick={onOpenAccount}
                 aria-label="Profilim"
@@ -161,19 +167,12 @@ export default function Header({
                 ) : (
                   Icon.user({ width: 19, height: 19 })
                 )}
-              </button>
+              </button> : <button className="btn btn-primary btn-sm login-btn" onClick={() => navigate('signin')}>{tx(lang, 'login')}</button>}
 
               <button className="icon-btn" onClick={onOpenCart} aria-label={t(lang, 'header.cart')}>
                 {Icon.cart({ width: 19, height: 19 })}
                 {cartCount > 0 && <span className="cart-count">{cartCount}</span>}
               </button>
-            </>
-          ) : (
-            <div style={{ display: 'flex', gap: 8 }}>
-              <button className="btn btn-outline btn-sm" onClick={() => navigate('signin')}>{t(lang, 'auth.signinTitle')}</button>
-              <button className="btn btn-primary btn-sm" onClick={() => navigate('signup')}>{t(lang, 'auth.signupTitle')}</button>
-            </div>
-          )}
         </div>
       </div>
     </header>

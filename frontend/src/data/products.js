@@ -23,6 +23,10 @@ export const COLORS = [
 
 export const SIZES = [39, 40, 41, 42, 43, 44, 45, 46];
 
+export const REGIONS = ['Toshkent shahri', 'Toshkent viloyati', 'Andijon', "Farg'ona", 'Namangan', 'Samarqand', 'Buxoro', 'Navoiy', 'Qashqadaryo', 'Surxondaryo', 'Jizzax', 'Sirdaryo', 'Xorazm', "Qoraqalpog'iston"];
+
+export const isOnSale = (p) => p.badge === 'sale' || !!p.oldPrice;
+
 export const NEWS = [
   { emoji: '🆕', date: '2026-yil, avgust', title: 'Yangi kuzgi kolleksiya taqdim etildi', body: "Bu mavsum uchun mo'ljallangan yangi ishchi va klassik poyabzallar assortimenti do'konlarimizga keldi." },
   { emoji: '🏷️', date: '2026-yil, iyul', title: 'Yozgi aksiya — 20% gacha chegirma', body: "Tanlangan sandal va krossovka modellariga mavsum yakuniga qadar amal qiluvchi chegirmalar e'lon qilindi." },

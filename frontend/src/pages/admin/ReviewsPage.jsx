@@ -1,9 +1,16 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ShoeArt } from '../../shoeArt.jsx';
-import { resolveImageUrl } from '../../api.js';
+import { resolveImageUrl, listAllReviews, deleteReview } from '../../api.js';
 import { CATEGORIES } from '../../data/products.js';
 
-export default function ReviewsPage({ products, loading }) {
+export default function ReviewsPage({ products, loading, token, showToast, onChanged }) {
+  const [reviews, setReviews] = useState([]);
+  const load = () => listAllReviews(token).then((r) => setReviews(r.reviews)).catch((e) => showToast(e.message));
+  useEffect(() => { load(); }, []);
+  async function remove(r) {
+    if (!window.confirm("Sharhni o'chirasizmi?")) return;
+    try { await deleteReview(token, r.id); load(); onChanged(); } catch (e) { showToast(e.message); }
+  }
   const sorted = useMemo(() => [...products].sort((a, b) => (b.reviews || 0) - (a.reviews || 0)), [products]);
   const totalReviews = useMemo(() => products.reduce((s, p) => s + (Number(p.reviews) || 0), 0), [products]);
   const avgRating = useMemo(() => {
@@ -17,13 +24,32 @@ export default function ReviewsPage({ products, loading }) {
         <h1>Sharhlar</h1>
       </div>
       <p style={{ color: 'var(--text-mute)', fontSize: 13, marginBottom: 18 }}>
-        Alohida sharh matnlari tizimda hali saqlanmaydi — bu yerda har bir mahsulotning umumiy
-        reyting va sharhlar soni ko'rsatilgan.
+        Mijoz sharh yozgach, mahsulot reytingi haqiqiy sharhlardan qayta hisoblanadi.
       </p>
 
       <div className="admin-stats-row" style={{ gridTemplateColumns: 'repeat(2, 1fr)' }}>
         <div className="admin-stat-card"><div className="sc-label">Jami sharhlar</div><div className="sc-value">{totalReviews}</div></div>
         <div className="admin-stat-card"><div className="sc-label">O'rtacha reyting</div><div className="sc-value">★ {avgRating}</div></div>
+      </div>
+
+      <div className="admin-panel" style={{ marginBottom: 18 }}>
+        <div className="admin-panel-head"><h3>Mijozlar yozgan sharhlar ({reviews.length})</h3></div>
+        <table className="admin-table">
+          <thead><tr><th>Mijoz</th><th>Mahsulot</th><th>Baho</th><th>Matn</th><th>Amal</th></tr></thead>
+          <tbody>
+            {reviews.length === 0 ? (
+              <tr className="admin-empty-row"><td colSpan={5}>Hali sharh yo'q.</td></tr>
+            ) : reviews.map((r) => (
+              <tr key={r.id}>
+                <td>{r.userName}{r.verified && ' ✓'}</td>
+                <td>{products.find((p) => p.id === r.productId)?.name || '—'}</td>
+                <td>★ {r.rating}</td>
+                <td style={{ maxWidth: 320 }}>{r.text || '—'}</td>
+                <td><button className="mini-edit-btn" onClick={() => remove(r)}>O'chirish</button></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
 
       <div className="admin-panel">

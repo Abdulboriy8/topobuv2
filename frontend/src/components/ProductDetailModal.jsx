@@ -4,6 +4,9 @@ import { ShoeArt, CAT_SHOE_TYPE } from '../shoeArt.jsx';
 import { fmt, COLORS } from '../data/products.js';
 import { resolveImageUrl } from '../api.js';
 import { t, productName } from '../i18n/translations.js';
+import { tx } from '../i18n/extra.js';
+import ProductCard from './ProductCard.jsx';
+import Reviews from './Reviews.jsx';
 
 const BADGE_MAP = {
   new: ['YANGI', 'badge-new'],
@@ -11,7 +14,8 @@ const BADGE_MAP = {
   sale: ['AKSIYA', 'badge-sale'],
 };
 
-export default function ProductDetailModal({ product, wished, onToggleWish, onAddToCart, onClose, lang }) {
+export default function ProductDetailModal({ product, products, wish, onToggleWish, onAddToCart, onBuyNow, onOpenDetail, onClose, onNotify, onReviewed, user, settings, navigate, showToast, lang }) {
+  const wished = wish.has(product?.id);
   const [size, setSize] = useState(null);
   const [color, setColor] = useState(null);
   const [qty, setQty] = useState(1);
@@ -44,10 +48,25 @@ export default function ProductDetailModal({ product, wished, onToggleWish, onAd
     if ((product.sizes?.length && !size) || (product.colors?.length && !color)) {
       return;
     }
-    for (let i = 0; i < qty; i++) onAddToCart(product.id);
+    if (!onAddToCart(product.id, { size, color, qty })) return;
     setAdded(true);
     setTimeout(() => setAdded(false), 1400);
   }
+
+  async function share() {
+    const url = `${window.location.origin}/#/p/${product.id}`;
+    try {
+      if (navigator.share) return await navigator.share({ title: productName(product, lang), url });
+      await navigator.clipboard.writeText(url);
+      showToast(tx(lang, 'link_copied'));
+    } catch (e) { if (e?.name !== 'AbortError') window.prompt(tx(lang, 'share'), url); }
+  }
+  const related = products
+    .filter((p) => p.id !== product.id && p.stock > 0)
+    .map((p) => ({ p, s: (p.category === product.category ? 3 : 0) - Math.abs(Math.log((p.price || 1) / (product.price || 1))) }))
+    .sort((a, b) => b.s - a.s).slice(0, 4).map((x) => x.p);
+  const tg = settings.telegram && `${settings.telegram}${settings.telegram.includes('?') ? '&' : '?'}text=${encodeURIComponent(tx(lang, 'tg_msg', { p: [productName(product, lang), size].filter(Boolean).join(', '), s: fmt(product.price * qty), u: `${window.location.origin}/#/p/${product.id}` }))}`;
+  const waiting = (user?.notify || []).includes(product.id);
 
   const canAdd = inStock && (!product.sizes?.length || size) && (!product.colors?.length || color);
 
@@ -69,7 +88,7 @@ export default function ProductDetailModal({ product, wished, onToggleWish, onAd
             <div className="product-cat">{t(lang, `categories.${product.category}`) || product.category}</div>
             <h2 className="detail-name">{productName(product, lang)}</h2>
             <div className="product-rating" style={{ marginBottom: 14 }}>
-              <span className="stars">{stars}</span> {product.rating} · {product.reviews} sharh
+              <span className="stars">{stars}</span> {product.rating} · {tx(lang, 'rv_count', { n: product.reviews })}
             </div>
 
             <div className="detail-price-row">
@@ -78,12 +97,12 @@ export default function ProductDetailModal({ product, wished, onToggleWish, onAd
             </div>
 
             <div className={`detail-stock ${inStock ? 'in' : 'out'}`}>
-              {inStock ? `Omborda bor — ${product.stock} ta qoldi` : 'Afsuski, hozircha tugagan'}
+              {!inStock ? tx(lang, 'sold_out') : product.stock <= 5 ? tx(lang, 'only_left', { n: product.stock }) : tx(lang, 'in_stock')}
             </div>
 
             {product.sizes?.length > 0 && (
               <div className="detail-field">
-                <label>O'lcham {!size && <span className="detail-required">— tanlang</span>}</label>
+                <label>{tx(lang, 'size')} {!size && <span className="detail-required">{tx(lang, 'choose')}</span>}</label>
                 <div className="size-grid" style={{ gridTemplateColumns: 'repeat(6, 1fr)' }}>
                   {product.sizes.map((s) => (
                     <div key={s} className={`size-chip ${size === s ? 'active' : ''}`} onClick={() => setSize(s)}>{s}</div>
@@ -94,7 +113,7 @@ export default function ProductDetailModal({ product, wished, onToggleWish, onAd
 
             {product.colors?.length > 0 && (
               <div className="detail-field">
-                <label>Rang {!color && <span className="detail-required">— tanlang</span>}</label>
+                <label>{tx(lang, 'color')} {!color && <span className="detail-required">{tx(lang, 'choose')}</span>}</label>
                 <div className="color-grid">
                   {product.colors.map((cid) => {
                     const hex = COLORS.find((c) => c.id === cid)?.hex || '#888';
@@ -109,7 +128,7 @@ export default function ProductDetailModal({ product, wished, onToggleWish, onAd
             )}
 
             <div className="detail-field">
-              <label>Miqdor</label>
+              <label>{tx(lang, 'qty')}</label>
               <div className="qty-ctrl" style={{ width: 'fit-content' }}>
                 <button onClick={() => setQty((q) => Math.max(1, q - 1))}>−</button>
                 <span>{qty}</span>
@@ -119,13 +138,34 @@ export default function ProductDetailModal({ product, wished, onToggleWish, onAd
 
             <div className="detail-actions">
               <button className={`btn btn-primary btn-block ${added ? 'added' : ''}`} onClick={handleAdd} disabled={!canAdd}>
-                {added ? '✓ Savatga qo\u2018shildi' : !inStock ? 'Omborda yo\u2018q' : t(lang, 'header.cart') + ' ga qo\u2018shish'}
+                {added ? `✓ ${tx(lang, 'added')}` : inStock ? tx(lang, 'add_cart') : tx(lang, 'sold_out')}
               </button>
               <button className={`btn btn-outline wish-toggle-btn ${wished ? 'active' : ''}`} onClick={() => onToggleWish(product.id)}>
                 {Icon.heart({ width: 17, height: 17 }, wished)}
               </button>
+              <button className="btn btn-outline wish-toggle-btn" onClick={share} aria-label={tx(lang, 'share')} title={tx(lang, 'share')}>{Icon.externalLink({ width: 17, height: 17 })}</button>
             </div>
+            <div className="detail-more">
+              {inStock ? (
+                <>
+                  <button className="btn btn-outline btn-sm" disabled={!canAdd} onClick={() => onBuyNow(product.id, { size, color, qty })}>{tx(lang, 'buy_now')}</button>
+                  {tg && <a className="btn btn-outline btn-sm" href={tg} target="_blank" rel="noopener noreferrer">{Icon.telegram({ width: 15, height: 15 })} {tx(lang, 'tg_order')}</a>}
+                </>
+              ) : (
+                <button className="btn btn-outline btn-sm" onClick={() => onNotify(product.id, !waiting)}>{tx(lang, waiting ? 'notify_on' : 'notify_btn')}</button>
+              )}
+            </div>
+            {settings.bundleEnabled && inStock && <div className="cart-note">🎁 {tx(lang, 'b21_sub')}</div>}
           </div>
+        </div>
+        <div className="detail-below">
+          <Reviews productId={product.id} user={user} navigate={navigate} onChanged={onReviewed} lang={lang} />
+          {related.length > 0 && (
+            <>
+              <h3>{tx(lang, 'related')}</h3>
+              <div className="grid-products">{related.map((p) => <ProductCard key={p.id} p={p} wished={wish.has(p.id)} onToggleWish={onToggleWish} onAddToCart={onAddToCart} onOpenDetail={onOpenDetail} lang={lang} />)}</div>
+            </>
+          )}
         </div>
       </div>
     </div>

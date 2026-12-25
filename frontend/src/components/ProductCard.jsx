@@ -4,6 +4,7 @@ import { ShoeArt, CAT_SHOE_TYPE } from '../shoeArt.jsx';
 import { fmt } from '../data/products.js';
 import { resolveImageUrl } from '../api.js';
 import { t, productName } from '../i18n/translations.js';
+import { tx } from '../i18n/extra.js';
 
 const BADGE_MAP = {
   new: ['YANGI', 'badge-new'],
@@ -36,6 +37,7 @@ export default function ProductCard({ p, wished, onToggleWish, onAddToCart, onOp
         <div className="product-rating">
           <span className="stars">{stars}</span> ({p.reviews})
         </div>
+        {p.stock <= 5 && <div className="low-stock">{p.stock > 0 ? tx(lang, 'only_left', { n: p.stock }) : tx(lang, 'sold_out')}</div>}
         <div className="product-bottom">
           <div className="product-price">
             <span className="price-now">{fmt(p.price)}</span>
@@ -45,11 +47,12 @@ export default function ProductCard({ p, wished, onToggleWish, onAddToCart, onOp
             className={`add-btn ${justAdded ? 'added' : ''}`}
             onClick={(e) => {
               e.stopPropagation();
-              onAddToCart(p.id);
+              if (!onAddToCart(p.id)) return; // o'lcham tanlash kerak bo'lsa mahsulot oynasi ochiladi
               setJustAdded(true);
               setTimeout(() => setJustAdded(false), 900);
             }}
             aria-label="Savatga qo'shish"
+            disabled={p.stock <= 0}
           >
             {Icon.cart({ width: 17, height: 17 })}
           </button>
