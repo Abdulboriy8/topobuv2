@@ -153,7 +153,7 @@ export default function Header({
 
               <button className="icon-btn" onClick={onOpenWishHint} aria-label={t(lang, 'header.wishlist')}>
                 {Icon.heart({ width: 19, height: 19 }, false)}
-                {wishCount > 0 && <span className="cart-count">{wishCount}</span>}
+                {wishCount > 0 && <span className="cart-count" key={wishCount}>{wishCount}</span>}
               </button>
 
               {authUser ? <button
@@ -169,9 +169,9 @@ export default function Header({
                 )}
               </button> : <button className="btn btn-primary btn-sm login-btn" onClick={() => navigate('signin')}>{tx(lang, 'login')}</button>}
 
-              <button className="icon-btn" onClick={onOpenCart} aria-label={t(lang, 'header.cart')}>
+              <button className="icon-btn header-cart-btn" onClick={onOpenCart} aria-label={t(lang, 'header.cart')}>
                 {Icon.cart({ width: 19, height: 19 })}
-                {cartCount > 0 && <span className="cart-count">{cartCount}</span>}
+                {cartCount > 0 && <span className="cart-count" key={cartCount}>{cartCount}</span>}
               </button>
         </div>
       </div>

@@ -3,6 +3,7 @@ import { Icon } from '../icons.jsx';
 import { ShoeArt, CAT_SHOE_TYPE } from '../shoeArt.jsx';
 import { fmt, COLORS } from '../data/products.js';
 import { resolveImageUrl } from '../api.js';
+import { flyToCart } from '../utils/motion.js';
 import { t, productName } from '../i18n/translations.js';
 import { tx } from '../i18n/extra.js';
 import ProductCard from './ProductCard.jsx';
@@ -49,6 +50,7 @@ export default function ProductDetailModal({ product, products, wish, onToggleWi
       return;
     }
     if (!onAddToCart(product.id, { size, color, qty })) return;
+    flyToCart(document.querySelector('.detail-media'));
     setAdded(true);
     setTimeout(() => setAdded(false), 1400);
   }

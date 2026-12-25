@@ -3,6 +3,7 @@ import { Icon } from '../icons.jsx';
 import { ShoeArt, CAT_SHOE_TYPE } from '../shoeArt.jsx';
 import { fmt } from '../data/products.js';
 import { resolveImageUrl } from '../api.js';
+import { flyToCart } from '../utils/motion.js';
 import { t, productName } from '../i18n/translations.js';
 import { tx } from '../i18n/extra.js';
 
@@ -47,7 +48,9 @@ export default function ProductCard({ p, wished, onToggleWish, onAddToCart, onOp
             className={`add-btn ${justAdded ? 'added' : ''}`}
             onClick={(e) => {
               e.stopPropagation();
+              const media = e.currentTarget.closest('.product-card').querySelector('.product-media');
               if (!onAddToCart(p.id)) return; // o'lcham tanlash kerak bo'lsa mahsulot oynasi ochiladi
+              flyToCart(media);
               setJustAdded(true);
               setTimeout(() => setJustAdded(false), 900);
             }}

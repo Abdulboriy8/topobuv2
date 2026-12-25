@@ -24,6 +24,7 @@ import SignUp from './pages/SignUp.jsx';
 import Admin from './pages/Admin.jsx';
 import { t, productName } from './i18n/translations.js';
 import { tx } from './i18n/extra.js';
+import { watchReveal } from './utils/motion.js';
 import { computeTotals } from './utils/pricing.js';
 import { CATEGORIES, isOnSale } from './data/products.js';
 import { fetchMe, logout as apiLogout, listProducts, createOrder, getSettings, checkPromo, setNotify } from './api.js';
@@ -224,6 +225,10 @@ export default function App() {
     window.history.replaceState(null, '', `#/${page}`);
   }
 
+  // <main> paydo bo'lganda (kirish tekshirilgach yoki admin paneldan qaytgach) kuzatuvni yoqadi.
+  const stopReveal = useRef(null);
+  const mainRef = useCallback((el) => { stopReveal.current?.(); stopReveal.current = el ? watchReveal(el) : null; }, []);
+
   // true — savatga tushdi. O'lcham/rang kerak bo'lsa, tanlash uchun mahsulot oynasini ochadi.
   function addToCart(id, { size = null, color = null, qty = 1 } = {}) {
     const p = findProduct(id);
@@ -398,7 +403,7 @@ export default function App() {
         onAddToCart={addToCart}
       />
 
-      <main>
+      <main ref={mainRef}>
         {page === 'home' && (
           <Home navigate={navigate} popularPicks={popularPicks} wish={wish} onToggleWish={toggleWish} onAddToCart={addToCart} onOpenDetail={openProductDetail} lang={lang} products={products} settings={settings} recent={recent} onClearRecent={() => setRecentIds([])} />
         )}

@@ -929,3 +929,36 @@ iframe.contact-map{width:100%;border:0;min-height:260px;padding:0}
 .balance-row{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;padding:11px 0;border-top:1px solid var(--line);font-size:13.5px}
 .balance-row small{color:var(--text-mute)}.balance-row b{font-variant-numeric:tabular-nums}.balance-row.plus b{color:#5fae6e}.balance-row.wait{color:var(--text-mute)}
 @media(max-width:600px){.balance-row{grid-template-columns:1fr auto}.balance-row small{grid-column:1/-1}}
+
+/* ===== Animatsiyalar (kartalarning chiqishi va savatga uchish — utils/motion.js) ===== */
+@keyframes tbPage{from{opacity:0;transform:translateY(12px)}}
+@keyframes tbUp{from{opacity:0;transform:translateY(24px)}}
+@keyframes tbShoe{from{opacity:0;transform:translateX(70px) rotate(10deg) scale(.9)}}
+@keyframes tbZoom{from{opacity:0;transform:translateY(18px) scale(.96)}}
+@keyframes tbPop{0%{transform:scale(.3)}60%{transform:scale(1.35)}100%{transform:scale(1)}}
+@keyframes tbRing{to{transform:rotate(360deg)}}
+@keyframes tbGlow{50%{opacity:.55;transform:scale(1.08)}}
+@keyframes tbFloat{50%{transform:translateY(-8px)}}
+@keyframes tbShine{to{left:130%}}
+@keyframes tbPulse{to{box-shadow:0 0 0 22px rgba(207,159,76,0)}}
+main>*{animation:tbPage .4s ease-out}
+.hero-in{animation:tbUp .6s cubic-bezier(.2,.8,.2,1) backwards}
+h1.hero-in{animation-delay:.08s}p.hero-in{animation-delay:.16s}
+.hero-shoe-in{width:100%;display:flex;justify-content:center;position:relative;z-index:2;animation:tbShoe .75s cubic-bezier(.2,.8,.2,1) backwards}
+.hero-glow{animation:tbGlow 7s ease-in-out infinite}
+.hero-orbit{animation:tbRing 16s linear infinite}
+.hero-orbit:before{content:'';position:absolute;left:50%;top:-5px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--gold-bright);box-shadow:0 0 16px var(--gold-bright)}
+.promo-shoe img,.promo-gift{animation:tbFloat 4.5s ease-in-out infinite}
+.btn-primary{position:relative;overflow:hidden}
+.btn-primary:after{content:'';position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.5),transparent);transform:skewX(-18deg);pointer-events:none}
+.btn-primary:hover:not(:disabled):after{animation:tbShine .7s ease-out}
+.cat-item:hover .cat-icon svg{animation:tbFloat .8s ease-in-out}
+.cart-count,.wish-btn.active svg{animation:tbPop .4s ease-out}
+.add-btn.added svg{animation:tbPop .4s ease-out}
+.detail-modal,.checkout-modal,.admin-modal{animation:tbZoom .3s cubic-bezier(.2,.8,.2,1)}
+.checkout-overlay{animation:detailFadeIn .2s ease}
+.cart-panel.open .cart-item{animation:tbUp .35s ease-out backwards}
+.cart-panel.open .cart-item:nth-child(2){animation-delay:.05s}.cart-panel.open .cart-item:nth-child(n+3){animation-delay:.1s}
+.order-ok-tick{box-shadow:0 0 0 0 rgba(207,159,76,.55);animation:tbPop .5s ease-out,tbPulse 1.2s ease-out .4s 2}
+/* Telefon sozlamasida "harakatni kamaytirish" yoqilgan bo'lsa — animatsiyasiz. */
+@media(prefers-reduced-motion:reduce){.tb-root *,.tb-root *:before,.tb-root *:after{animation:none!important;transition:none!important}}

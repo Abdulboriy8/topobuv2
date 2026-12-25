@@ -36,15 +36,15 @@ export default function Home({ navigate, popularPicks, wish, onToggleWish, onAdd
         <div className="hero-glow"></div><div className="hero-noise"></div>
         <div className="hero-grid">
           <div className="hero-copy">
-            <div className="eyebrow">{active.eyebrow}</div>
-            <h1>{active.title}<br /><span className="accent">{active.accent}</span></h1>
-            <p>{active.desc}</p>
+            <div className="eyebrow hero-in" key={`e${slide}`}>{active.eyebrow}</div>
+            <h1 className="hero-in" key={`h${slide}`}>{active.title}<br /><span className="accent">{active.accent}</span></h1>
+            <p className="hero-in" key={`p${slide}`}>{active.desc}</p>
             <div className="hero-actions"><button className="btn btn-primary" onClick={() => navigate('products')}>{active.cta}</button><button className="btn btn-outline" onClick={() => navigate('quiz')}>{tx(lang, 'quiz_cta')}</button></div>
             <div className="hero-stats"><span><b>10K+</b> xaridor</span><span><b>4.9</b> reyting</span><span><b>24/7</b> yordam</span></div>
           </div>
           <div className="hero-visual">
             <div className="hero-orbit"></div><div className="hero-product-number">0{slide + 1}</div>
-            {active.image ? <img src={active.image} alt="TopObuv" className="hero-shoe-art" /> : <ShoeArt type={active.type} style={{ width: '82%', height: 'auto' }} />}
+            <div className="hero-shoe-in" key={slide}>{active.image ? <img src={active.image} alt="TopObuv" className="hero-shoe-art" /> : <ShoeArt type={active.type} style={{ width: '82%', height: 'auto' }} />}</div>
             <div className="hero-badge"><div className="stars">★★★★★</div><div className="lbl">4.9 / 5 • mijozlar tanlovi</div></div>
           </div>
         </div>
