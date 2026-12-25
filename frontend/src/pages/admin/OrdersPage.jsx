@@ -75,7 +75,7 @@ export default function OrdersPage({ orders, loading, onChangeStatus }) {
                       {o.pointsUsed > 0 && <div>Ball: −{fmt(o.pointsUsed)}</div>}
                     </div>
                   </td>
-                  <td><b>{o.paymentMethod === 'karta' ? '💳 Karta' : '💵 Naqd'}</b>{o.cardLast4 && <div style={{fontSize:11,color:'var(--text-mute)'}}>•••• {o.cardLast4}</div>}</td>
+                  <td><b>{o.paymentMethod === 'balans' ? '👛 Balans (to‘langan)' : o.paymentMethod === 'karta' ? '💳 Karta' : '💵 Naqd'}</b>{o.cardLast4 && <div style={{fontSize:11,color:'var(--text-mute)'}}>•••• {o.cardLast4}</div>}</td>
                   <td>{o.fulfillment === 'delivery' ? '🚚 Yetkazish' : '🏪 Do‘kon'}</td>
                   <td>{o.fulfillment === 'delivery' ? <><div>{[o.region, o.address].filter(Boolean).join(', ') || 'GPS lokatsiya'}</div>{o.location?.lat && <a href={`https://www.google.com/maps?q=${o.location.lat},${o.location.lng}`} target="_blank" rel="noreferrer" style={{color:'var(--gold-bright)',fontSize:11}}>Xaritada ochish</a>}</> : 'Do‘kondan olib ketish'}</td>
                   <td>

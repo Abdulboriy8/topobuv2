@@ -13,10 +13,11 @@ const settingSchema = new mongoose.Schema(
     deliveryPrice: { type: Number, default: 25000 },
     freeFrom: { type: Number, default: 500000 },
     announce: { type: String, default: "🚚 500 000 so'mdan yuqori buyurtmalarga yetkazib berish bepul!" },
-    bundleEnabled: { type: Boolean, default: true },
     giftWrapPrice: { type: Number, default: 25000 },
     cashbackPercent: { type: Number, default: 3 },
     maxPointsPercent: { type: Number, default: 50 },
+    transferCard: { type: String, default: '' }, // balans to'ldiriladigan karta; bo'sh bo'lsa to'ldirish o'chiq
+    transferHolder: { type: String, default: '' },
     videos: { type: [{ title: String, url: String }], default: [] },
   },
   { versionKey: false }
@@ -24,7 +25,7 @@ const settingSchema = new mongoose.Schema(
 
 const Setting = mongoose.models.Setting || mongoose.model('Setting', settingSchema);
 
-export const PUBLIC_FIELDS = ['phone', 'phone2', 'email', 'address', 'instagram', 'telegram', 'deliveryPrice', 'freeFrom', 'announce', 'bundleEnabled', 'giftWrapPrice', 'cashbackPercent', 'maxPointsPercent', 'videos'];
+export const PUBLIC_FIELDS = ['phone', 'phone2', 'email', 'address', 'instagram', 'telegram', 'deliveryPrice', 'freeFrom', 'announce', 'giftWrapPrice', 'cashbackPercent', 'maxPointsPercent', 'transferCard', 'transferHolder', 'videos'];
 
 export async function getSettings() {
   let doc = await Setting.findById('shop');
@@ -45,14 +46,13 @@ export async function updateSettings(patch) {
   for (const k of ['cashbackPercent', 'maxPointsPercent']) {
     if (clean[k] !== undefined) clean[k] = Math.min(100, Math.max(0, Number(clean[k]) || 0));
   }
-  if (clean.bundleEnabled !== undefined) clean.bundleEnabled = !!clean.bundleEnabled;
   if (clean.videos !== undefined) {
     clean.videos = (Array.isArray(clean.videos) ? clean.videos : [])
       .filter((v) => v && /^https?:\/\//i.test(String(v.url || '').trim()))
       .slice(0, 24)
       .map((v) => ({ title: String(v.title || '').slice(0, 120), url: String(v.url).trim().slice(0, 500) }));
   }
-  for (const k of ['phone', 'phone2', 'email', 'address', 'instagram', 'telegram', 'announce']) {
+  for (const k of ['phone', 'phone2', 'email', 'address', 'instagram', 'telegram', 'announce', 'transferCard', 'transferHolder']) {
     if (clean[k] !== undefined) clean[k] = String(clean[k]).slice(0, 300);
   }
   await Setting.findByIdAndUpdate('shop', { $set: clean }, { upsert: true });

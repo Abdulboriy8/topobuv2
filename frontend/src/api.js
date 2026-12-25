@@ -188,3 +188,11 @@ export const setNotify = (token, productId, on) => send('PUT', `/api/auth/notify
 
 export const aiChat = (messages, lang) => send('POST', '/api/ai/chat', { messages, lang });
 export const aiPhotoSearch = (image, mediaType, lang) => send('POST', '/api/ai/photo', { image, mediaType, lang });
+
+// ---------- Balans ----------
+export const getBalance = (token) => request('/api/balance', { headers: auth(token) });
+export const createTopup = (token, p) => send('POST', '/api/balance/topups', p, token);
+export const listTopups = (token) => request('/api/balance/topups', { headers: auth(token) });
+export const getReceipt = (token, id) => request(`/api/balance/topups/${id}/receipt`, { headers: auth(token) });
+export const decideTopup = (token, id, status) => send('PATCH', `/api/balance/topups/${id}`, { status }, token);
+export const adjustBalance = (token, userId, delta) => send('POST', '/api/balance/adjust', { userId, delta }, token);

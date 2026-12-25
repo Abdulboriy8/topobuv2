@@ -768,7 +768,7 @@ table.admin-table tr:last-child td{border-bottom:none;}
 @media(max-width:900px){.home-promo-wrap{grid-template-columns:1fr}.home-service-row{grid-template-columns:1fr 1fr}.home-service-row>div:nth-child(2){border-right:0}.home-service-row>div:nth-child(-n+2){border-bottom:1px solid var(--line)}.home-newsletter{grid-template-columns:auto 1fr}.newsletter-form{grid-column:1/-1}}
 @media(max-width:640px){.home-features-top{padding:18px 16px}.home-features-top .features-row{grid-template-columns:1fr 1fr;padding:0}.home-features-top .feature-item{border-right:0;padding:8px 3px}.home-categories{margin:0 16px;padding:7px 5px 12px;overflow:hidden}.home-categories .cat-row{grid-template-columns:repeat(3,1fr);gap:3px}.home-categories .cat-icon{width:64px;height:64px}.home-popular{padding:28px 16px}.home-promo-wrap{padding:0 16px 20px}.home-promo{min-height:190px;padding:22px 17px}.promo-copy{max-width:73%}.home-promo h3{font-size:19px}.home-promo h3 strong{font-size:39px}.promo-shoe{width:54%;right:-28px}.promo-gift{right:6px;width:34%}.home-service-strip{padding:0 16px}.home-service-row{grid-template-columns:1fr}.home-service-row>div{border-right:0!important;border-bottom:1px solid var(--line)!important}.home-service-row>div:last-child{border-bottom:0!important}.home-newsletter{margin:0 16px 22px;padding:18px;grid-template-columns:auto 1fr;gap:13px}.newsletter-mark{width:58px;height:58px}.newsletter-copy h3{font-size:14px}.newsletter-form{display:flex}.newsletter-form input{width:0}.newsletter-form .btn{padding:0 13px;font-size:10px}}
 
-/* ===== Yangi bo'limlar: quiz, FAQ, kuzatish, videolar, 2+1, AI, sharhlar, rasmiylashtirish ===== */
+/* ===== Yangi bo'limlar: quiz, FAQ, kuzatish, videolar, AI, sharhlar, rasmiylashtirish ===== */
 .muted{color:var(--text-mute);font-size:13.5px}
 .announce{background:linear-gradient(90deg,var(--gold),var(--gold-bright));color:#1a1305;text-align:center;font-size:13px;font-weight:600;padding:8px 16px}
 body{margin:0}
@@ -847,10 +847,6 @@ nav.main-nav .nav-extra{display:none}
 .video-link{margin:auto;font-size:44px;color:#fff!important}
 .video-title{padding:12px 14px;font-size:13.5px;font-weight:600}
 
-.b21{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:28px;padding:28px;margin:10px 0 26px;border:1px solid var(--gold-dim);border-radius:18px;background:var(--card)}
-.b21-big{font-family:var(--font-display);font-size:64px;font-weight:700;color:var(--gold-bright);line-height:1}
-.b21 h2{font-family:var(--font-display);font-size:25px;font-weight:600;margin:0 0 6px}.b21 p{margin:0 0 10px;color:var(--text-dim);font-size:14px}
-.b21 ol{margin:0;padding-left:18px;color:var(--text-mute);font-size:13px;line-height:1.7}
 
 .cart-note{font-size:12.5px;padding:9px 12px;border-radius:10px;border:1px dashed var(--gold-dim);color:var(--text-dim);margin-bottom:10px}
 .cart-note.ok{border-style:solid;color:var(--gold-bright)}.tb-root .cart-note button{text-decoration:underline;margin-left:6px;font-size:12px;color:var(--text-mute)}
@@ -911,7 +907,6 @@ iframe.contact-map{width:100%;border:0;min-height:260px;padding:0}
   .page-wrap{padding:30px 16px 60px}.page-head-x h1{font-size:28px}
   .track-form,.co-grid,.ps-body{grid-template-columns:1fr}
   .quiz-box{padding:20px}.quiz-options{grid-template-columns:1fr}
-  .b21{grid-template-columns:1fr;gap:14px;padding:22px}
   .detail-below{padding:22px}
   .ai-fab-label{display:none}
   .video-grid{grid-template-columns:1fr 1fr;gap:12px}
@@ -923,3 +918,14 @@ iframe.contact-map{width:100%;border:0;min-height:260px;padding:0}
   .login-btn{padding:8px 11px}
   .hero-actions{flex-wrap:wrap}
 }
+
+/* ===== Balans ===== */
+.balance-tab{display:grid;gap:18px}
+.balance-card{padding:24px;border-radius:18px;background:linear-gradient(155deg,var(--gold-bright),var(--gold));color:#1a1305;display:grid;gap:4px}
+.balance-card b{font-size:32px;font-variant-numeric:tabular-nums}.balance-card span,.balance-card small{font-size:13px}
+.transfer-card{display:flex;align-items:center;gap:14px;flex-wrap:wrap;border:1px dashed var(--gold-dim);border-radius:12px;padding:14px;margin:8px 0 14px}
+.transfer-card b{font-size:18px;letter-spacing:.05em}.transfer-card span{color:var(--text-dim);font-size:13px}
+.balance-tab form .btn-primary{margin-top:14px}
+.balance-row{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;padding:11px 0;border-top:1px solid var(--line);font-size:13.5px}
+.balance-row small{color:var(--text-mute)}.balance-row b{font-variant-numeric:tabular-nums}.balance-row.plus b{color:#5fae6e}.balance-row.wait{color:var(--text-mute)}
+@media(max-width:600px){.balance-row{grid-template-columns:1fr auto}.balance-row small{grid-column:1/-1}}

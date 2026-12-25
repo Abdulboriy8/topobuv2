@@ -25,10 +25,12 @@ export async function findOrderByNumber(number) {
   return doc ? doc.toJSON() : null;
 }
 
+export async function nextOrderNumber() {
+  return `#${16830 + (await nextSequence('orderNumber'))}`;
+}
+
 export async function createOrder({ location = null, fulfillment = 'delivery', ...rest }) {
-  const seq = await nextSequence('orderNumber');
   const doc = await Order.create({
-    number: `#${16830 + seq}`,
     ...rest,
     fulfillment,
     location: location || undefined,

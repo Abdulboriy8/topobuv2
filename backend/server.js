@@ -11,6 +11,7 @@ import uploadsRouter from './src/routes/uploads.js';
 import settingsRouter from './src/routes/settings.js';
 import promoRouter from './src/routes/promo.js';
 import reviewsRouter from './src/routes/reviews.js';
+import balanceRouter from './src/routes/balance.js';
 import aiRouter from './src/routes/ai.js';
 import { connectDB } from './src/mongo.js';
 import { seedAdmin } from './src/seedAdmin.js';
@@ -24,8 +25,9 @@ const FRONTEND_ORIGIN = process.env.FRONTEND_ORIGIN || 'http://localhost:5173';
 app.use(cors({ origin: FRONTEND_ORIGIN }));
 app.set('trust proxy', 1); // Render proksi ortida haqiqiy IP (so'rov cheklovi uchun)
 
-// Rasm yuboriladigan ikki manzilga kattaroq limit, qolganiga standart 100kb.
+// Rasm yuboriladigan manzillarga kattaroq limit, qolganiga standart 100kb.
 app.use('/api/ai/photo', express.json({ limit: '6mb' }));
+app.use('/api/balance/topups', express.json({ limit: '4mb' }));
 app.use('/api/auth/profile', express.json({ limit: '4mb' }));
 app.use(express.json());
 
@@ -45,6 +47,7 @@ app.use('/api/uploads', uploadsRouter);
 app.use('/api/settings', settingsRouter);
 app.use('/api/promo', promoRouter);
 app.use('/api/reviews', reviewsRouter);
+app.use('/api/balance', balanceRouter);
 app.use('/api/ai', aiRouter);
 
 // Fallback 404 for anything else under /api

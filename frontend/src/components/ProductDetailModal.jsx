@@ -155,7 +155,6 @@ export default function ProductDetailModal({ product, products, wish, onToggleWi
                 <button className="btn btn-outline btn-sm" onClick={() => onNotify(product.id, !waiting)}>{tx(lang, waiting ? 'notify_on' : 'notify_btn')}</button>
               )}
             </div>
-            {settings.bundleEnabled && inStock && <div className="cart-note">🎁 {tx(lang, 'b21_sub')}</div>}
           </div>
         </div>
         <div className="detail-below">

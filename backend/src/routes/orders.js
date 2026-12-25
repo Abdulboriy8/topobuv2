@@ -1,9 +1,10 @@
 import { Router } from 'express';
-import { listOrders, listOrdersByUser, createOrder, updateOrderStatus, findOrderByNumber } from '../dbOrders.js';
+import { listOrders, listOrdersByUser, createOrder, updateOrderStatus, findOrderByNumber, nextOrderNumber } from '../dbOrders.js';
 import { findProductById, reserveStock, releaseStock } from '../dbProducts.js';
 import { findUserById, addPoints, spendPoints } from '../db.js';
 import { requireAuth, requireAdmin } from '../middleware/auth.js';
 import { getSettings } from '../models/Setting.js';
+import { changeBalance } from '../models/Balance.js';
 import Promo from '../models/Promo.js';
 import { findActivePromo } from './promo.js';
 import { computeTotals } from '../utils/pricing.js';
@@ -21,7 +22,7 @@ router.post('/', requireAuth, async (req, res) => {
   const { items, paymentMethod = 'naqd', fulfillment = 'delivery', location = null } = body;
   if (!Array.isArray(items) || items.length === 0) return res.status(400).json({ error: "Savat bo'sh." });
   if (items.length > 50) return res.status(400).json({ error: "Savatda juda ko'p mahsulot." });
-  if (!['naqd', 'karta'].includes(paymentMethod) || !['delivery', 'pickup'].includes(fulfillment)) {
+  if (!['naqd', 'karta', 'balans'].includes(paymentMethod) || !['delivery', 'pickup'].includes(fulfillment)) {
     return res.status(400).json({ error: 'To‘lov yoki olish usuli noto‘g‘ri.' });
   }
   const address = str(body.address, 300);
@@ -58,6 +59,9 @@ router.post('/', requireAuth, async (req, res) => {
     giftWrap: !!body.giftWrap, points: body.usePoints ? req.user.points || 0 : 0,
   });
 
+  const byBalance = paymentMethod === 'balans';
+  if (byBalance && (req.user.balance || 0) < T.total) return res.status(409).json({ error: "Balansda mablag' yetarli emas." });
+
   const stockLines = [...need].map(([productId, qty]) => ({ productId, qty }));
   try {
     await reserveStock(stockLines);
@@ -69,9 +73,17 @@ router.post('/', requireAuth, async (req, res) => {
     return res.status(409).json({ error: 'Ballar yetarli emas. Sahifani yangilang.' });
   }
 
+  const orderNumber = await nextOrderNumber();
+  if (byBalance && T.total > 0 && !(await changeBalance(req.user.id, -T.total, 'order', orderNumber))) {
+    await releaseStock(stockLines);
+    if (T.pointsUsed) await addPoints(req.user.id, T.pointsUsed);
+    return res.status(409).json({ error: "Balansda mablag' yetarli emas." });
+  }
+
   let order;
   try {
     order = await createOrder({
+      number: orderNumber, paid: byBalance,
       userId: req.user.id,
       customerName: str(body.customerName, 120) || `${req.user.firstName} ${req.user.lastName}`.trim(),
       customerEmail: req.user.email,
@@ -85,6 +97,7 @@ router.post('/', requireAuth, async (req, res) => {
     console.error('[orders]', err);
     await releaseStock(stockLines);
     if (T.pointsUsed) await addPoints(req.user.id, T.pointsUsed);
+    if (byBalance && T.total > 0) await changeBalance(req.user.id, T.total, 'refund', orderNumber);
     return res.status(500).json({ error: 'Buyurtmani saqlab bo‘lmadi. Qayta urinib ko‘ring.' });
   }
   if (promo) await Promo.updateOne({ code: promo.code }, { $inc: { usedCount: 1 } });
@@ -133,9 +146,10 @@ router.patch('/:id/status', requireAuth, requireAdmin, async (req, res) => {
     const earned = order.pointsEarned || 0;
     if (status === 'yetkazilgan' && earned) await addPoints(order.userId, earned);
     if (before === 'yetkazilgan' && earned) await addPoints(order.userId, -earned);
-    if (status === 'bekor') { // mahsulot omborga, sarflangan ballar mijozga qaytadi
+    if (status === 'bekor') { // mahsulot omborga, sarflangan ball va balans mijozga qaytadi
       await releaseStock(order.items);
       if (order.pointsUsed) await addPoints(order.userId, order.pointsUsed);
+      if (order.paymentMethod === 'balans' && order.total > 0) await changeBalance(order.userId, order.total, 'refund', order.number);
     }
   }
   res.json({ order });

@@ -11,6 +11,7 @@ const userSchema = new mongoose.Schema(
       type: [{ id: String, last4: String, brand: String, expiryMonth: Number, expiryYear: Number }],
       default: [],
     },
+    balance: { type: Number, default: 0 }, // faqat changeBalance() orqali o'zgaradi
     points: { type: Number, default: 0 },
     notify: { type: [String], default: [] }, // omborga kelishini kutayotgan mahsulotlar
     passwordHash: { type: String, required: true },

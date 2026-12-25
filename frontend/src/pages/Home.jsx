@@ -88,15 +88,6 @@ export default function Home({ navigate, popularPicks, wish, onToggleWish, onAdd
         </div></div>
       )}
 
-      {settings.bundleEnabled && (
-        <div className="container"><div className="b21">
-          <span className="b21-big">2+1</span>
-          <div><h2>{tx(lang, 'b21_title')}</h2><p>{tx(lang, 'b21_sub')}</p>
-            <ol>{['b21_s1', 'b21_s2', 'b21_s3'].map((k) => <li key={k}>{tx(lang, k)}</li>)}</ol></div>
-          <button className="btn btn-primary" onClick={() => navigate('products')}>{tx(lang, 'b21_cta')}</button>
-        </div></div>
-      )}
-
       {settings.videos?.length > 0 && (
         <div className="products-section home-popular"><div className="container">
           <div className="section-head"><div><h2>{tx(lang, 'vid_title')}</h2><p className="muted">{tx(lang, 'vid_sub')}</p></div><a className="view-all" onClick={() => navigate('videos')}>{tx(lang, 'all')} {Icon.arrow({ width: 15, height: 15 })}</a></div>

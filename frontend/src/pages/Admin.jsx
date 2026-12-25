@@ -11,6 +11,7 @@ import ReviewsPage from './admin/ReviewsPage.jsx';
 import NewsPage from './admin/NewsPage.jsx';
 import BrandsPage from './admin/BrandsPage.jsx';
 import SettingsPage from './admin/SettingsPage.jsx';
+import BalancePage from './admin/BalancePage.jsx';
 import PromosPage from './admin/PromosPage.jsx';
 import ShopSettings from './admin/ShopSettings.jsx';
 import ProductModal from './admin/ProductModal.jsx';
@@ -118,7 +119,7 @@ export default function Admin({ navigate, authUser, onLogout, theme, toggleTheme
       content = <CategoriesPage products={products} loading={loading} onGoToProducts={(cat) => goTo('products', cat)} />;
       break;
     case 'users':
-      content = <UsersPage users={users} loading={loading} />;
+      content = <UsersPage users={users} loading={loading} token={token} showToast={showToast} onChanged={refetchAll} />;
       break;
     case 'sale':
       content = <SalePage products={products} loading={loading} onEdit={openEditModal} />;
@@ -128,6 +129,9 @@ export default function Admin({ navigate, authUser, onLogout, theme, toggleTheme
       break;
     case 'reviews':
       content = <ReviewsPage products={products} loading={loading} token={token} showToast={showToast} onChanged={refetchAll} />;
+      break;
+    case 'balance':
+      content = <BalancePage token={token} showToast={showToast} onChanged={refetchAll} />;
       break;
     case 'promos':
       content = <PromosPage token={token} showToast={showToast} />;

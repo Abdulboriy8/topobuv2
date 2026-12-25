@@ -33,6 +33,9 @@ export default function CheckoutModal({ user, lines, settings, promo, onClose, o
   const canUse = calc(user.points || 0).pointsUsed;
   const totals = calc(usePoints ? user.points || 0 : 0);
 
+  const balance = user.balance || 0;
+  const short = totals.total - balance;
+
   function getLocation() {
     if (!navigator.geolocation) return setError(T('co_gps_err'));
     navigator.geolocation.getCurrentPosition(
@@ -48,6 +51,7 @@ export default function CheckoutModal({ user, lines, settings, promo, onClose, o
     if (how === 'delivery' && !f.address.trim() && !location) return setError(T('co_e_addr'));
     const saved = savedCards.find((c) => c.id === selectedCard);
     if (payment === 'karta' && !saved && digits(card).length !== 16) return setError(T('co_e_card'));
+    if (payment === 'balans' && short > 0) return setError(T('co_bal_low', { s: fmt(short) }));
     onSubmit({
       ...f, paymentMethod: payment, fulfillment: how, location: how === 'delivery' ? location : null, giftWrap, usePoints,
       cardLast4: payment === 'karta' ? saved?.last4 || digits(card).slice(-4) : null,
@@ -92,7 +96,9 @@ export default function CheckoutModal({ user, lines, settings, promo, onClose, o
             <div className="choice-grid">
               {choice(payment, 'naqd', setPayment, T('co_cash'), T('co_cash_t'))}
               {choice(payment, 'karta', setPayment, T('co_card'), T('co_card_t'))}
+              {choice(payment, 'balans', setPayment, T('co_bal'), fmt(balance))}
             </div>
+            {payment === 'balans' && short > 0 && <div className="cart-note" style={{ marginTop: 12 }}>{T('co_bal_low', { s: fmt(short) })}</div>}
             {payment === 'karta' && (
               <div className="secure-note">
                 {savedCards.length > 0 && (

@@ -12,10 +12,8 @@ export default function CartPanel({ cartOpen, setCartOpen, lines, totals, settin
   const [promoError, setPromoError] = useState('');
   const [busy, setBusy] = useState(false);
 
-  const count = lines.reduce((s, l) => s + l.qty, 0);
   const freeFrom = Number(settings.freeFrom) || 0;
   const freeLeft = Math.max(0, freeFrom - totals.goods);
-  const toBundle = count % 3 ? 3 - (count % 3) : 0;
 
   async function applyPromo(e) {
     e.preventDefault();
@@ -69,7 +67,6 @@ export default function CartPanel({ cartOpen, setCartOpen, lines, totals, settin
         </div>
         {lines.length > 0 && (
           <div className="cart-foot">
-            {settings.bundleEnabled && toBundle > 0 && <div className="cart-note">🎁 {tx(lang, 'b21_hint', { n: toBundle })}</div>}
             {freeFrom > 0 && (
               <div className="free-bar">
                 {freeLeft > 0 ? tx(lang, 'free_left', { s: fmt(freeLeft) }) : tx(lang, 'free_got')}
@@ -100,7 +97,6 @@ export function TotalRows({ totals: T, promo, lang }) {
   return (
     <>
       {row(tx(lang, 'goods'), fmt(T.subtotal))}
-      {T.bundleDiscount > 0 && row(tx(lang, 'b21_line'), `−${fmt(T.bundleDiscount)}`, 'minus')}
       {T.promoDiscount > 0 && row(`${tx(lang, 'promo_line')} ${promo?.code || ''}`, `−${fmt(T.promoDiscount)}`, 'minus')}
       {T.giftPrice > 0 && row(tx(lang, 'co_gift'), fmt(T.giftPrice))}
       {row(tx(lang, 'delivery'), T.delivery === 0 ? tx(lang, 'free') : fmt(T.delivery))}

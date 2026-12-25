@@ -21,7 +21,7 @@ const orderSchema = new mongoose.Schema(
     items: { type: [orderItemSchema], default: [] },
     total: { type: Number, required: true },
     subtotal: { type: Number, default: 0 },
-    bundleDiscount: { type: Number, default: 0 },
+    bundleDiscount: { type: Number, default: 0 }, // eski buyurtmalar uchun (2+1 aksiyasi olib tashlangan)
     promoDiscount: { type: Number, default: 0 },
     promoCode: { type: String, default: null },
     delivery: { type: Number, default: 0 },
@@ -34,7 +34,8 @@ const orderSchema = new mongoose.Schema(
     region: { type: String, default: '' },
     note: { type: String, default: '' },
     history: { type: [{ _id: false, status: String, at: Date }], default: [] },
-    paymentMethod: { type: String, enum: ['naqd','karta'], default: 'naqd' },
+    paymentMethod: { type: String, enum: ['naqd', 'karta', 'balans'], default: 'naqd' },
+    paid: { type: Boolean, default: false },
     cardLast4: { type: String, default: null },
     fulfillment: { type: String, enum: ['delivery','pickup'], default: 'delivery' },
     address: { type: String, default: '' },

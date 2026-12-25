@@ -4,6 +4,7 @@ import { getSettings, saveSettings } from '../../api.js';
 const FIELDS = [
   ['phone', 'Telefon (asosiy)'], ['phone2', 'Telefon (qo‘shimcha)'], ['email', 'Email'], ['address', 'Manzil'],
   ['instagram', 'Instagram havolasi'], ['telegram', 'Telegram havolasi'],
+  ['transferCard', "Balans to'ldiriladigan karta raqami (bo'sh — to'ldirish o'chiq)"], ['transferHolder', 'Karta egasi'],
 ];
 
 export default function ShopSettings({ token, showToast }) {
@@ -38,10 +39,6 @@ export default function ShopSettings({ token, showToast }) {
         <div className="admin-form-field" style={{ flex: 1 }}><label>Ball bilan to'lash, eng ko'pi %</label><input type="number" min="0" max="100" value={s.maxPointsPercent} onChange={(e) => set('maxPointsPercent', e.target.value)} /></div>
       </div>
       <div className="admin-form-field"><label>E'lon satri (sayt tepasida; bo'sh qoldirsangiz ko'rinmaydi)</label><input value={s.announce || ''} onChange={(e) => set('announce', e.target.value)} /></div>
-      <label style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 13.5, margin: '6px 0 16px' }}>
-        <input type="checkbox" checked={!!s.bundleEnabled} onChange={(e) => set('bundleEnabled', e.target.checked)} />
-        "2+1" aksiyasi yoqilgan (har 3 juftlikdan eng arzoni bepul)
-      </label>
       <div className="admin-panel-head"><h3>Videolar (YouTube, .mp4 yoki Instagram havolasi)</h3></div>
       {(s.videos || []).map((v, i) => (
         <div key={i} style={{ display: 'flex', gap: 8, marginBottom: 8 }}>

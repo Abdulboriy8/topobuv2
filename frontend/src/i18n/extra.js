@@ -1,5 +1,5 @@
 // Yangi bo'limlar uchun matnlar: test (quiz), savol-javob, buyurtmani kuzatish,
-// videolar, 2+1 aksiyasi, promokod, AI maslahatchi va h.k.
+// videolar, promokod, AI maslahatchi va h.k.
 const X = {
   uz: {
     ps_btn: 'Rasm bo‘yicha qidirish', ps_title: 'Rasm bo‘yicha qidiruv', ps_busy: 'Rasm tahlil qilinmoqda...', ps_none: 'Katalogdan o‘xshash model topilmadi. Boshqa rasm sinab ko‘ring.',
@@ -13,10 +13,6 @@ const X = {
     season_kicker: 'Mavsum tanlovi',
     season_winter: 'Qishga issiq va mustahkam', season_spring: 'Bahorga yengil va qulay', season_summer: 'Yozga ochiq va havo o‘tkazuvchi', season_autumn: 'Kuzga ishonchli juftliklar',
     season_sub: 'Hozirgi faslga eng mos modellar',
-    // bundle
-    b21_title: '2 ta oling — 3-si sovg‘a!', b21_sub: 'Savatga istalgan 3 juftlik qo‘shing — eng arzoni bepul bo‘ladi.',
-    b21_s1: 'Istalgan 3 juftlikni tanlang', b21_s2: 'Savatda chegirma avtomatik hisoblanadi', b21_s3: 'Eng arzon juftlik — bepul',
-    b21_cta: 'Tanlashni boshlash', b21_line: '2+1 aksiyasi', b21_hint: 'Yana {n} ta juftlik qo‘shing — eng arzoni bepul!',
     // recent
     recent_title: 'Siz ko‘rgan mahsulotlar', recent_sub: 'Yaqinda ochgan modellaringiz', recent_clear: 'Tozalash',
     // videos
@@ -41,7 +37,6 @@ const X = {
       ['To‘lovni qanday qilaman?', 'Naqd pul (yetkazilganda yoki do‘konda) yoki bank kartasi orqali to‘lashingiz mumkin.'],
       ['O‘lchamni qanday tanlayman?', 'Oyog‘ingizni tovondan eng uzun barmoqqacha o‘lchang: 25 sm ≈ 40, 26 sm ≈ 41, 27 sm ≈ 42–43, 28 sm ≈ 44. Ikkilansangiz, bizga yozing.'],
       ['Mahsulotni qaytarish yoki almashtirish mumkinmi?', 'Kiyilmagan va qadog‘i saqlangan bo‘lsa, 14 kun ichida almashtirish yoki qaytarish mumkin.'],
-      ['“2+1” aksiyasi qanday ishlaydi?', 'Savatga istalgan 3 juftlik qo‘shsangiz, eng arzoni bepul bo‘ladi. 6 juftlikda — 2 tasi bepul va h.k.'],
       ['Promokodni qayerga kiritaman?', 'Savat oynasining pastidagi “Promokod” maydoniga kiriting va “Qo‘llash” tugmasini bosing.'],
       ['Buyurtmamni qanday kuzataman?', '“Buyurtmani kuzatish” sahifasida buyurtma raqami va telefon raqamingizni kiriting.'],
     ],
@@ -78,9 +73,6 @@ const X = {
     season_kicker: 'Выбор сезона',
     season_winter: 'Тёплая и прочная обувь на зиму', season_spring: 'Лёгкая и удобная на весну', season_summer: 'Открытая и дышащая на лето', season_autumn: 'Надёжные пары на осень',
     season_sub: 'Модели, которые лучше всего подходят к сезону',
-    b21_title: 'Берёте 2 — третья в подарок!', b21_sub: 'Добавьте в корзину любые 3 пары — самая дешёвая будет бесплатной.',
-    b21_s1: 'Выберите любые 3 пары', b21_s2: 'Скидка считается в корзине автоматически', b21_s3: 'Самая дешёвая пара — бесплатно',
-    b21_cta: 'Начать выбор', b21_line: 'Акция 2+1', b21_hint: 'Добавьте ещё {n} пар(ы) — самая дешёвая бесплатно!',
     recent_title: 'Вы смотрели', recent_sub: 'Недавно открытые модели', recent_clear: 'Очистить',
     vid_title: 'Видео', vid_sub: 'Смотрите наши модели вживую', vid_empty: 'Видео пока нет.',
     why_title: 'Почему TopObuv?',
@@ -100,7 +92,6 @@ const X = {
       ['Как оплатить?', 'Наличными (при получении или в магазине) или банковской картой.'],
       ['Как выбрать размер?', 'Измерьте стопу от пятки до самого длинного пальца: 25 см ≈ 40, 26 см ≈ 41, 27 см ≈ 42–43, 28 см ≈ 44. Если сомневаетесь — напишите нам.'],
       ['Можно ли вернуть или обменять товар?', 'Если обувь не носилась и упаковка сохранена — в течение 14 дней.'],
-      ['Как работает акция «2+1»?', 'Добавьте в корзину любые 3 пары — самая дешёвая будет бесплатной. За 6 пар — 2 бесплатно и т.д.'],
       ['Куда ввести промокод?', 'В поле «Промокод» внизу корзины, затем нажмите «Применить».'],
       ['Как отследить заказ?', 'На странице «Отследить заказ» введите номер заказа и телефон.'],
     ],
@@ -133,9 +124,6 @@ const X = {
     season_kicker: 'Season picks',
     season_winter: 'Warm and sturdy for winter', season_spring: 'Light and comfy for spring', season_summer: 'Open and breathable for summer', season_autumn: 'Reliable pairs for autumn',
     season_sub: 'The models that suit this season best',
-    b21_title: 'Buy 2 — get the 3rd free!', b21_sub: 'Add any 3 pairs to your cart — the cheapest one is free.',
-    b21_s1: 'Pick any 3 pairs', b21_s2: 'The discount applies in the cart automatically', b21_s3: 'The cheapest pair is free',
-    b21_cta: 'Start choosing', b21_line: '2+1 deal', b21_hint: 'Add {n} more pair(s) — the cheapest is free!',
     recent_title: 'Recently viewed', recent_sub: 'Models you opened lately', recent_clear: 'Clear',
     vid_title: 'Videos', vid_sub: 'See our models up close', vid_empty: 'No videos yet.',
     why_title: 'Why TopObuv?',
@@ -155,7 +143,6 @@ const X = {
       ['How can I pay?', 'Cash (on delivery or in store) or bank card.'],
       ['How do I pick my size?', 'Measure your foot from heel to longest toe: 25 cm ≈ 40, 26 cm ≈ 41, 27 cm ≈ 42–43, 28 cm ≈ 44. Not sure? Message us.'],
       ['Can I return or exchange?', 'Yes, within 14 days if the shoes are unworn and in their box.'],
-      ['How does the “2+1” deal work?', 'Add any 3 pairs to your cart and the cheapest is free. With 6 pairs, 2 are free, and so on.'],
       ['Where do I enter a promo code?', 'In the “Promo code” field at the bottom of the cart, then press “Apply”.'],
       ['How do I track my order?', 'On the “Track order” page, enter your order number and phone.'],
     ],
@@ -414,6 +401,89 @@ const Y = {
   }
 };
 for (const l of Object.keys(Y)) Object.assign(X[l], Y[l]);
+
+// Balans matnlari.
+const Z = {
+  uz: {
+    bal_title: "Balans",
+    bal_hint: "Buyurtma berishda balansdan to‘lashingiz mumkin.",
+    bal_topup: "Balansni to‘ldirish",
+    bal_step1: "Shu kartaga pul o‘tkazing:",
+    bal_step2: "O‘tkazgan summani yozing va chek rasmini yuklang:",
+    bal_copy: "Nusxalash",
+    bal_copied: "Karta raqami nusxalandi",
+    bal_sum: "Summa (so‘m)",
+    bal_receipt: "To‘lov cheki (rasm)",
+    bal_send: "Tekshirishga yuborish",
+    bal_sent: "Yuborildi. Tasdiqlangach, pul balansingizga tushadi.",
+    bal_e_sum: "Eng kam summa — 10 000 so‘m.",
+    bal_e_file: "Chek rasmini yuklang.",
+    bal_off: "Balansni to‘ldirish hozircha yoqilmagan.",
+    bal_history: "Balans tarixi",
+    bal_empty: "Hali harakatlar yo‘q.",
+    bal_pending: "tekshirilmoqda",
+    bal_rejected: "rad etildi",
+    bal_r_topup: "To‘ldirish",
+    bal_r_order: "Buyurtma",
+    bal_r_refund: "Qaytarildi: buyurtma",
+    bal_r_admin: "Do‘kon tomonidan o‘zgartirildi",
+    co_bal: "Balansdan",
+    co_bal_low: "Balansda {s} yetmayapti. Profil → Balans bo‘limida to‘ldiring."
+  },
+  ru: {
+    bal_title: "Баланс",
+    bal_hint: "Балансом можно оплатить заказ.",
+    bal_topup: "Пополнить баланс",
+    bal_step1: "Переведите деньги на эту карту:",
+    bal_step2: "Укажите сумму перевода и загрузите фото чека:",
+    bal_copy: "Копировать",
+    bal_copied: "Номер карты скопирован",
+    bal_sum: "Сумма (сум)",
+    bal_receipt: "Чек об оплате (фото)",
+    bal_send: "Отправить на проверку",
+    bal_sent: "Отправлено. После подтверждения деньги поступят на баланс.",
+    bal_e_sum: "Минимальная сумма — 10 000 сум.",
+    bal_e_file: "Загрузите фото чека.",
+    bal_off: "Пополнение баланса пока недоступно.",
+    bal_history: "История баланса",
+    bal_empty: "Операций пока нет.",
+    bal_pending: "на проверке",
+    bal_rejected: "отклонено",
+    bal_r_topup: "Пополнение",
+    bal_r_order: "Заказ",
+    bal_r_refund: "Возврат: заказ",
+    bal_r_admin: "Изменено магазином",
+    co_bal: "С баланса",
+    co_bal_low: "На балансе не хватает {s}. Пополните в разделе Профиль → Баланс."
+  },
+  en: {
+    bal_title: "Balance",
+    bal_hint: "You can pay for orders from your balance.",
+    bal_topup: "Top up balance",
+    bal_step1: "Transfer money to this card:",
+    bal_step2: "Enter the amount you sent and upload the receipt:",
+    bal_copy: "Copy",
+    bal_copied: "Card number copied",
+    bal_sum: "Amount (UZS)",
+    bal_receipt: "Payment receipt (image)",
+    bal_send: "Send for review",
+    bal_sent: "Sent. The money will appear on your balance once confirmed.",
+    bal_e_sum: "The minimum amount is 10,000 UZS.",
+    bal_e_file: "Upload the receipt image.",
+    bal_off: "Balance top-up is not available yet.",
+    bal_history: "Balance history",
+    bal_empty: "No activity yet.",
+    bal_pending: "under review",
+    bal_rejected: "rejected",
+    bal_r_topup: "Top-up",
+    bal_r_order: "Order",
+    bal_r_refund: "Refund: order",
+    bal_r_admin: "Adjusted by the store",
+    co_bal: "From balance",
+    co_bal_low: "Your balance is short by {s}. Top up under Profile → Balance."
+  }
+};
+for (const l of Object.keys(Z)) Object.assign(X[l], Z[l]);
 
 export function tx(lang, key, vars) {
   let v = (X[lang] && X[lang][key]) ?? X.uz[key] ?? key;

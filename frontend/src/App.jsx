@@ -38,7 +38,7 @@ const DEFAULT_SETTINGS = {
   phone: '+998 98 363 80 04', phone2: '+998 93 388 50 98', email: 'topobuv_uzbekistan@mail.uz',
   address: "Toshkent, Uch Qahramon bozori, E blok 3-do'kon",
   instagram: 'https://www.instagram.com/topobuv_uzbekistan/', telegram: 'https://t.me/Topobuv_uzbekistan',
-  deliveryPrice: 25000, freeFrom: 500000, announce: '', bundleEnabled: false, giftWrapPrice: 0, cashbackPercent: 0, maxPointsPercent: 0, videos: [], ai: false,
+  deliveryPrice: 25000, freeFrom: 500000, announce: '', giftWrapPrice: 0, cashbackPercent: 0, maxPointsPercent: 0, videos: [], ai: false,
 };
 
 function load(key, fallback) {
